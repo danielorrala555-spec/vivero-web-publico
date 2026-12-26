@@ -1,0 +1,1514 @@
+:root {
+    font-family: Arial, Helvetica, sans-serif;
+    background: radial-gradient(ellipse at center, #194801 0%, #0c2001 72%, #072901 100%);
+    color: #ecf0e5;
+    scroll-behavior: smooth
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0
+}
+
+a {
+    color: inherit;
+    text-decoration: none
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit
+}
+
+button {
+    cursor: pointer
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px max(5vw, 20px);
+    background: #17241a;
+    border-bottom: 1px solid #3b5941
+}
+
+.brand {
+    font-weight: 800;
+    letter-spacing: 2px;
+    font-size: 22px
+}
+
+.brand span,
+.eyebrow {
+    color: #9dd59a
+}
+
+.header nav {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap
+}
+
+.link-button {
+    background: none;
+    border: 1px solid #789878;
+    color: #e9f0e4;
+    padding: 9px 13px;
+    border-radius: 6px
+}
+
+.hero {
+    min-height: 420px;
+    padding: 90px max(5vw, 20px);
+    background: linear-gradient(115deg, #1c3927, #243d2c 65%, #152519)
+}
+
+.hero h1 {
+    font: normal clamp(38px, 6vw, 65px) Georgia, serif;
+    max-width: 700px
+}
+
+.hero p {
+    max-width: 620px;
+    line-height: 1.7
+}
+
+.eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px
+}
+
+.section {
+    padding: 65px max(5vw, 20px)
+}
+
+.section-alt {
+    background: #1a2b1e
+}
+
+h2 {
+    font: normal clamp(30px, 4vw, 46px) Georgia, serif;
+    margin: 14px 0 22px
+}
+
+h3 {
+    font-size: 22px
+}
+
+.btn {
+    display: inline-block;
+    background: #a6d99b;
+    color: #142017;
+    border: 0;
+    border-radius: 5px;
+    padding: 13px 20px;
+    font-weight: 700
+}
+
+.btn:hover {
+    background: #c5edba
+}
+
+.filters,
+.admin-tools,
+.actions,
+.admin-heading,
+.admin-nav,
+.pager {
+    display: flex;
+    align-items: end;
+    gap: 14px;
+    flex-wrap: wrap
+}
+
+.filters {
+    margin: 25px 0
+}
+
+.filters label,
+.editor label,
+.dialog-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+input,
+select,
+textarea {
+    background: #f7faf4;
+    color: #172018;
+    border: 1px solid #94aa93;
+    border-radius: 5px;
+    padding: 11px;
+    max-width: 100%
+}
+
+.plant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 22px;
+    margin-top: 25px;
+    /* Evita que una tarjeta abierta estire visualmente a las demás de la misma fila. */
+    align-items: start
+}
+
+.plant-card {
+    background: #1d3022;
+    border: 1px solid #45654a;
+    border-radius: 9px;
+    overflow: hidden
+}
+
+.plant-photo {
+    height: 220px;
+    display: grid;
+    place-items: center;
+    background: #2b4831;
+    color: #d5e4d0
+}
+
+.plant-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.plant-body {
+    padding: 20px
+}
+
+.plant-body h3 {
+    margin: 0 0 8px
+}
+
+.muted,
+.meta {
+    color: #b5c6b5;
+    line-height: 1.6
+}
+
+.status {
+    font-size: 13px;
+    color: #b9e2b1
+}
+
+.status.out {
+    color: #efb7a7
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Animación de apertura y cierre de tarjetas */
+.details {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+
+    border-top: 1px solid transparent;
+    margin-top: 0;
+    padding-top: 0;
+
+    transition:
+        max-height 450ms ease,
+        opacity 300ms ease,
+        margin-top 450ms ease,
+        padding-top 450ms ease,
+        border-color 450ms ease;
+}
+
+/* Estado abierto */
+.details.is-open {
+    max-height: 2000px;
+    opacity: 1;
+
+    border-top-color: #446248;
+    margin-top: 15px;
+    padding-top: 12px;
+}
+
+/* Respetar la configuración de accesibilidad del dispositivo */
+@media (prefers-reduced-motion: reduce) {
+    .details {
+        transition: none;
+    }
+}
+
+.thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0
+}
+
+.thumbs img {
+    height: 85px;
+    width: 85px;
+    object-fit: cover;
+    border-radius: 5px
+}
+
+.thumb-item {
+    position: relative
+}
+
+.thumb-item button {
+    display: block;
+    font-size: 12px;
+    margin-top: 5px
+}
+
+.centered {
+    display: block;
+    margin: 28px auto 0
+}
+
+.admin {
+    border-top: 2px solid #89c78d;
+    background: #142319
+}
+
+.admin-heading {
+    justify-content: space-between
+}
+
+.admin-nav {
+    margin: 15px 0 25px
+}
+
+.admin-nav button,
+.pager button,
+.actions button:not(.btn),
+.admin-tools button:not(.btn) {
+    padding: 10px 15px;
+    border: 1px solid #749276;
+    background: #213c28;
+    color: #fff;
+    border-radius: 5px
+}
+
+.admin-nav .active {
+    background: #3a6642
+}
+
+.admin-tools {
+    margin-bottom: 20px
+}
+
+.table-scroll {
+    overflow-x: auto
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 720px
+}
+
+th,
+td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #49604a
+}
+
+td button {
+    margin: 2px;
+    padding: 7px
+}
+
+.pager {
+    justify-content: center;
+    margin: 20px
+}
+
+.editor {
+    margin: 25px 0;
+    padding: 25px;
+    border: 1px solid #55705a;
+    border-radius: 8px;
+    background: #203325;
+    max-width: 850px
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px
+}
+
+.wide {
+    grid-column: 1/-1
+}
+
+.editor input,
+.editor select,
+.editor textarea {
+    width: 100%
+}
+
+.actions {
+    margin-top: 20px
+}
+
+dialog {
+    background: #203325;
+    color: #fff;
+    border: 1px solid #8bad8c;
+    border-radius: 9px;
+    max-width: 95vw
+}
+
+dialog::backdrop {
+    background: #000a
+}
+
+.dialog-form {
+    display: grid;
+    gap: 14px;
+    min-width: min(360px, 80vw)
+}
+
+footer {
+    padding: 30px;
+    text-align: center;
+    background: #0b140e;
+    color: #a8bca9
+}
+
+@media(max-width:650px) {
+    .header {
+        align-items: flex-start;
+        flex-direction: column
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .section {
+        padding: 45px 20px
+    }
+}
+
+/* Miniatura de la planta en el inventario */
+.admin-plant-thumb {
+    width: 58px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 7px;
+    display: block;
+    background: #2b4831;
+    border: 1px solid #49604a
+}
+
+.admin-plant-placeholder {
+    width: 58px;
+    height: 58px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: #2b4831;
+    color: #d5e4d0;
+    font-size: 11px;
+    text-align: center
+}
+
+.plant-photo {
+    overflow: hidden
+}
+
+.plant-photo img,
+.thumbs img {
+    cursor: zoom-in
+}
+
+.photo-thumb-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 6px;
+    overflow: hidden;
+    line-height: 0
+}
+
+.photo-thumb-button img {
+    display: block
+}
+
+.photo-thumb-button:focus-visible,
+.plant-photo button:focus-visible {
+    outline: 3px solid #a6d99b;
+    outline-offset: 3px
+}
+
+.plant-photo button {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit
+}
+
+.photo-viewer {
+    padding: 12px;
+    max-width: min(94vw, 1000px);
+    max-height: 94vh
+}
+
+.photo-viewer-content {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin: 0
+}
+
+.photo-viewer-content img {
+    display: block;
+    max-width: 88vw;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 6px
+}
+
+.photo-viewer-content p {
+    margin: 0;
+    color: #ecf0e5
+}
+
+.photo-viewer-close {
+    position: absolute;
+    z-index: 1;
+    right: 8px;
+    top: 8px;
+    border: 0;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    background: #142319;
+    color: white;
+    font-size: 25px;
+    line-height: 1
+}
+
+@media(max-width:650px) {
+
+    .admin-plant-thumb,
+    .admin-plant-placeholder {
+        width: 48px;
+        height: 48px
+    }
+}
+
+/* Portada editable */
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1
+}
+
+.hero-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2
+}
+
+/* ------------------------------------ imagen de portada -------------------------------- */
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(12, 24, 15, 0.317), rgba(12, 24, 15, 0.371));
+    z-index: -1
+}
+
+.cover-editor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start
+}
+
+.cover-fields {
+    display: grid;
+    gap: 16px
+}
+
+.cover-image-editor {
+    display: grid;
+    gap: 12px;
+    align-content: start
+}
+
+.cover-preview {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #55705a;
+    background: #142319
+}
+
+@media(max-width:650px) {
+    .cover-editor-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* Sección pública Sobre nosotros */
+.about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto
+}
+
+.about-image-wrap {
+    min-height: 320px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #dce8d8
+}
+
+.about-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    max-height: 520px;
+    object-fit: cover
+}
+
+.about-image-placeholder {
+    min-height: 320px;
+    display: grid;
+    place-items: center;
+    color: #536653;
+    font: normal 28px Georgia, serif
+}
+
+.about-copy h2 {
+    margin-top: 12px
+}
+
+.about-content {
+    white-space: pre-line;
+    line-height: 1.85;
+    color: inherit;
+    max-width: 680px
+}
+
+.about-editor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start
+}
+
+.about-editor-fields {
+    display: grid;
+    gap: 16px
+}
+
+.about-editor-image {
+    display: grid;
+    gap: 12px;
+    align-content: start
+}
+
+.about-editor-preview {
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #55705a;
+    background: #142319
+}
+
+@media(max-width:700px) {
+    .about-layout {
+        grid-template-columns: 1fr
+    }
+
+    .about-image-wrap,
+    .about-image,
+    .about-image-placeholder {
+        min-height: 240px
+    }
+
+    .about-editor-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* Encabezado fijo de la sección Sobre nosotros */
+.about-heading {
+    text-align: center;
+    max-width: 850px;
+    margin: 0 auto 42px
+}
+
+.about-heading h2 {
+    margin: 12px 0
+}
+
+.about-heading>p:last-child {
+    color: inherit;
+    line-height: 1.7
+}
+
+.about-copy h3 {
+    font: normal clamp(26px, 3vw, 36px) Georgia, serif;
+    margin: 0 0 20px;
+    color: inherit
+}
+
+/* Contacto: prefijo fijo de Ecuador y redes sociales */
+.phone-input {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    max-width: 420px
+}
+
+.phone-prefix {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: #dce8d8;
+    color: #172018;
+    border: 1px solid #94aa93;
+    border-right: 0;
+    border-radius: 5px 0 0 5px;
+    font-weight: 700;
+    white-space: nowrap
+}
+
+.phone-input input {
+    flex: 1;
+    min-width: 0;
+    border-radius: 0 5px 5px 0
+}
+
+.social-editor-title {
+    margin: 28px 0 4px
+}
+
+.social-editor-title small {
+    font-size: 13px;
+    color: #b5c6b5;
+    font-weight: 400
+}
+
+.social-links {
+    display: flex;
+    align-items: center;
+    gap: 9px
+}
+
+.social-links[hidden] {
+    display: none !important
+}
+
+.social-link {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #789878;
+    border-radius: 50%;
+    color: #e9f0e4;
+    transition: background .2s, color .2s
+}
+
+.social-link:hover {
+    background: #a6d99b;
+    color: #142017
+}
+
+.social-link svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor
+}
+
+@media(max-width:650px) {
+    .social-links {
+        order: 4
+    }
+
+    .header nav {
+        gap: 12px
+    }
+}
+
+/* Identidad visual de redes sociales: colores e iconos al estilo Akita Elite */
+.social-field {
+    gap: 10px !important;
+    margin-top: 4px
+}
+
+.social-field-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px
+}
+
+.social-field-label svg {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    fill: currentColor
+}
+
+.social-facebook .social-field-label {
+    color: #1877f2
+}
+
+.social-instagram .social-field-label {
+    color: #e1306c
+}
+
+.social-tiktok .social-field-label {
+    color: #25f4ee
+}
+
+.social-field input {
+    width: 100%
+}
+
+.social-links {
+    gap: 12px
+}
+
+.social-link {
+    width: 38px;
+    height: 38px;
+    background: rgba(255, 255, 255, .025);
+    border-color: currentColor
+}
+
+.social-link[aria-label="Facebook"] {
+    color: #1877f2
+}
+
+.social-link[aria-label="Instagram"] {
+    color: #e1306c
+}
+
+.social-link[aria-label="TikTok"] {
+    color: #25f4ee
+}
+
+.social-link:hover {
+    background: currentColor;
+    color: #111 !important
+}
+
+.social-link:hover svg {
+    filter: brightness(.15)
+}
+
+/* Segunda presentación de redes sociales al final de Contacto, estilo Akita Elite */
+.social-cards {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 30px auto 10px
+}
+
+.social-cards[hidden] {
+    display: none !important
+}
+
+.social-card {
+    width: 126px;
+    min-height: 122px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 12px;
+    background: linear-gradient(145deg, #171511, #080808);
+    border: 1px solid #6b6964;
+    border-radius: 18px;
+    color: #f4ead3;
+    text-decoration: none;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, .24);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease
+}
+
+.social-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .32), 0 0 10px rgba(205, 169, 87, .18);
+    border-color: #f6e7c2
+}
+
+.social-card svg {
+    width: 38px;
+    height: 38px;
+    fill: currentColor;
+    flex: 0 0 38px
+}
+
+.social-card span {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f4ead3
+}
+
+.social-card-facebook svg {
+    color: #1877f2
+}
+
+.social-card-instagram svg {
+    color: #e1306c
+}
+
+.social-card-tiktok svg {
+    color: #25f4ee
+}
+
+@media(max-width:520px) {
+    .social-cards {
+        gap: 10px
+    }
+
+    .social-card {
+        width: 105px;
+        min-height: 108px;
+        padding: 12px 8px
+    }
+
+    .social-card svg {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px
+    }
+
+    .social-card span {
+        font-size: 13px
+    }
+}
+
+/* Administrador: separación visual de foto principal y galería adicional */
+#foto-principal-actual .thumb-item {
+    max-width: 260px
+}
+
+#foto-principal-actual .thumb-item img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 8px
+}
+
+#foto-principal-actual .thumb-item strong {
+    font-size: 12px;
+    color: #9bb99a
+}
+
+#fotos-actuales .thumb-item img {
+    width: 130px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 8px
+}
+
+/* Visor de fotografías con navegación entre imágenes de una misma planta */
+.photo-viewer-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: min(94vw, 1100px)
+}
+
+.photo-viewer-stage #foto-ampliada {
+    max-width: calc(100% - 112px);
+    max-height: 78vh;
+    object-fit: contain
+}
+
+.photo-viewer-nav {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 52px;
+    border: 1px solid var(--accent, #cda957);
+    border-radius: 12px;
+    background: #171511;
+    color: #fff;
+    font-size: 34px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center
+}
+
+.photo-viewer-nav:hover {
+    filter: brightness(1.2)
+}
+
+.photo-viewer-nav[hidden] {
+    display: none
+}
+
+#foto-ampliada-contador {
+    margin: 4px 0 0;
+    text-align: center
+}
+
+#planta-codigo[readonly] {
+    background: rgba(120, 120, 120, .10);
+    cursor: not-allowed
+}
+
+@media(max-width:600px) {
+    .photo-viewer-stage {
+        gap: 5px
+    }
+
+    .photo-viewer-stage #foto-ampliada {
+        max-width: calc(100% - 76px)
+    }
+
+    .photo-viewer-nav {
+        flex-basis: 34px;
+        width: 34px;
+        height: 42px;
+        font-size: 28px
+    }
+}
+
+/* =========================================================
+   MODO ADMINISTRADOR Y VISTA PREVIA DEL SITIO
+   Estilos aislados: no reemplazan los estilos existentes.
+   ========================================================= */
+
+.admin-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+body.admin-mode > header {
+    transform: scale(.96);
+    transform-origin: top center;
+    transition: transform 300ms ease, filter 300ms ease;
+}
+
+body.admin-mode > main,
+body.admin-mode > footer,
+body.admin-mode > header {
+    filter: brightness(.48);
+    transition: filter 350ms ease, transform 350ms ease;
+}
+/* -----------------------------------------body admin general--------------------------------- */
+body.admin-mode #admin-panel {
+    position: relative;
+    z-index: 1001;
+    margin: 18px auto 40px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 18px;
+    box-shadow: 0 18px 65px rgba(0,0,0,.48), 0 0 0 1px rgba(255,255,255,.08);
+    background: var(--surface, #072816);
+}
+
+body.admin-preview > header,
+body.admin-preview > main,
+body.admin-preview > footer {
+    filter: none;
+    transform: none;
+}
+
+body.admin-preview #admin-panel {
+    display: none !important;
+}
+
+:root {
+    /* Distancia desde el borde superior de la ventana hasta el panel admin. */
+    --admin-panel-top-limit: 50px;
+}
+
+body.admin-preview::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    pointer-events: none;
+    /* Sombreado rojo difuso e intenso, sin una franja sólida marcada. */
+    box-shadow: inset 0 0 42px 12px rgba(190, 61, 35, 0.28),
+                inset 0 0 105px 24px rgba(190, 35, 35, .28);
+}
+
+.preview-return {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 2001;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    padding: 12px 18px;
+    color: #fff;
+    background: #a83232;
+    box-shadow: 0 8px 28px rgba(0,0,0,.28);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 180ms ease, background 180ms ease;
+}
+
+.preview-return:hover {
+    transform: translateY(-2px);
+    background: #872727;
+}
+
+.preview-return[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 640px) {
+    .admin-heading-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+    .admin-heading-actions button {
+        flex: 1 1 auto;
+    }
+    .preview-return {
+        right: 12px;
+        bottom: 12px;
+        padding: 10px 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.admin-mode > header,
+    body.admin-mode > main,
+    body.admin-mode > footer,
+    .preview-return {
+        transition: none;
+    }
+}
+
+
+/* Modo administración: mostrar únicamente el pie identificativo y el panel. */
+body.admin-mode:not(.admin-preview) > header,
+body.admin-mode:not(.admin-preview) > main {
+    display: none !important;
+}
+
+/* El pie queda visible, sin oscurecer, como referencia de identidad del sitio. */
+body.admin-mode:not(.admin-preview) > footer {
+    filter: none !important;
+    transform: none !important;
+}
+
+/* Al entrar en vista previa se recupera la página pública completa. */
+body.admin-preview > header,
+body.admin-preview > main,
+body.admin-preview > footer {
+    display: revert !important;
+    filter: none !important;
+    transform: none !important;
+}
+
+
+/* Durante el regreso, mostrar el panel sin ocultar todavía la página pública. */
+body.admin-preview.admin-returning #admin-panel {
+    display: block !important;
+    position: relative;
+    z-index: 1001;
+}
+
+
+/* VIVERO NATURAL — estilo botánico compartido por los cuatro formularios */
+.admin .editor {
+    max-width: 100%;
+    margin: 24px 0 30px;
+    padding: clamp(20px, 3vw, 34px);
+    color: #1b2b1c;
+    background: linear-gradient(145deg, #5eb46d 0%, #56925f 100%);
+    border: 1px solid #d8d0b9;
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.admin .editor > h3 {
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    color: #24472b;
+    border-bottom: 1px solid #d8ddc9;
+    font-size: clamp(21px,2.4vw,27px);
+}
+.admin .editor label { color:#263b28; font-weight:650; gap:9px; }
+.admin .editor input:not([type="file"]),
+.admin .editor select,
+.admin .editor textarea {
+    box-sizing:border-box; width:100%; min-height:46px; padding:12px 14px;
+    color:#243326; background:#fffef9; border:1px solid #b8c3a6;
+    border-radius:10px; box-shadow:0 2px 5px rgba(36,58,36,.06);
+    transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.admin .editor textarea { min-height:120px; line-height:1.55; resize:vertical; }
+.admin .editor input:not([type="file"]):focus,
+.admin .editor select:focus,
+.admin .editor textarea:focus {
+    outline:none; background:#fff; border-color:#66864d;
+    box-shadow:0 0 0 3px rgba(112,151,79,.18);
+}
+.admin .editor input[readonly] { color:#667264; background:#e9e8dc; border-color:#d0cebf; }
+.admin .editor input[type="file"] {
+    box-sizing:border-box; display:block; width:100%; min-height:58px; padding:9px;
+    color:#52624e; background:#f8f7ed; border:1px dashed #91a47a;
+    border-radius:12px; cursor:pointer;
+}
+.admin .editor input[type="file"]::file-selector-button {
+    margin-right:13px; padding:10px 16px; color:#fffdf5; font-weight:700;
+    background:#496b35; border:0; border-radius:8px; cursor:pointer;
+    transition:background .18s ease, transform .18s ease;
+}
+.admin .editor input[type="file"]::file-selector-button:hover { background:#36572a; transform:translateY(-1px); }
+.admin .editor .muted, .admin .editor small.muted { color:#687565; }
+.admin .editor .actions { align-items:center; gap:12px; margin-top:24px; }
+.admin .editor button.btn,
+.admin .editor .actions button.btn {
+    min-height:46px; padding:12px 21px; color:#fffdf5; font-weight:750;
+    background:linear-gradient(135deg,#52783b,#365b2d); border:1px solid #31552a;
+    border-radius:10px; box-shadow:0 5px 12px rgba(45,77,36,.18);
+    transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.admin .editor button.btn:hover,
+.admin .editor .actions button.btn:hover {
+    filter:brightness(1.08); transform:translateY(-1px);
+    box-shadow:0 8px 16px rgba(45,77,36,.22);
+}
+.admin .editor .actions button:not(.btn) {
+    min-height:44px; padding:11px 19px; color:#40513d;
+    background:#f4f0e3; border:1px solid #b9b49f; border-radius:10px; font-weight:650;
+}
+.admin .editor .actions button:not(.btn):hover { background:#e9e5d6; }
+.admin .editor .thumbs { align-items:flex-start; gap:14px; margin:14px 0 20px; }
+.admin .editor .thumb-item {
+    padding:7px; background:#f5f2e7; border:1px solid #ded8c5;
+    border-radius:13px; box-shadow:0 4px 12px rgba(34,51,31,.09);
+}
+.admin .editor .thumb-item img,
+.admin .editor .thumbs > img {
+    width:112px; height:112px; object-fit:cover; border-radius:9px;
+}
+.admin .editor .thumb-item button {
+    display:grid; place-items:center; width:30px; height:30px;
+    margin:7px auto 0; padding:0; color:#fff; font-size:17px; font-weight:800;
+    line-height:1; background:#b94c36; border:2px solid #fff8ed;
+    border-radius:50%; cursor:pointer;
+}
+.admin .editor .thumb-item button:hover { background:#963a2a; }
+.admin .editor .cover-preview,
+.admin .editor .about-editor-preview {
+    border:1px solid #c5cdb4; border-radius:13px;
+    box-shadow:0 6px 16px rgba(31,48,28,.12);
+}
+.admin .editor .phone-prefix { color:#35512f; background:#e7eadb; border-color:#b8c3a6; }
+.admin .editor .social-editor-title {
+    padding-top:16px; color:#24472b; border-top:1px solid #d8ddc9;
+}
+.admin .editor .social-editor-title small { color:#687565; }
+@media(max-width:650px) {
+    .admin .editor { padding:18px; border-radius:14px; }
+    .admin .editor .thumb-item img, .admin .editor .thumbs > img { width:92px; height:92px; }
+    .admin .editor .actions { align-items:stretch; }
+}
+
+
+/* ==========================================================
+   Botones de acciones del panel — estilo sencillo y uniforme
+   Editar: amarillo cálido | Eliminar: rojo | Cerrar: crema
+   ========================================================== */
+
+/* Botón Cerrar panel */
+.admin #cerrar-sesion {
+    padding: 10px 17px;
+    color: #263326;
+    font-weight: 700;
+    background: #f3efdf;
+    border: 1px solid #d7cfb8;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .12);
+    transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.admin #cerrar-sesion:hover {
+    background: #b8b09a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 9px rgba(0, 0, 0, .18);
+}
+
+/* Botones Editar y Eliminar dentro de la tabla */
+.admin .table-scroll td button {
+    min-width: 76px;
+    margin: 3px 2px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+/* Editar — amarillo suave tirando a naranja */
+.admin .table-scroll td button:first-of-type {
+    color: #302414;
+    background: #dec496;
+    border: 1px solid #dba94d;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .12);
+}
+
+.admin .table-scroll td button:first-of-type:hover {
+    background: #e2b259;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, .16);
+}
+
+/* Eliminar — rojo */
+.admin .table-scroll td button:last-of-type {
+    color: #fffaf7;
+    background: #c94b40;
+    border: 1px solid #a93b32;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .12);
+}
+
+.admin .table-scroll td button:last-of-type:hover {
+    background: #df5a4e;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, .16);
+}
+
+/* Foco visible para navegación con teclado */
+.admin #cerrar-sesion:focus-visible,
+.admin .table-scroll td button:focus-visible {
+    outline: 3px solid #a6d99b;
+    outline-offset: 2px;
+}
+
+
+/* Sección pública compacta: Conoce nuestro vivero */
+.vivero-historia {
+    background: #8ba878ec;
+    color: #243329;
+    padding-top: 38px;
+    padding-bottom: 38px;
+}
+.vivero-historia .eyebrow { color: #648b61; }
+.vivero-historia-inner { max-width: 1120px; margin: 0 auto; }
+.vivero-historia-heading { max-width: 760px; margin: 0 auto 18px; text-align: center; }
+.vivero-historia-heading h2 { color: #243329; margin: 8px 0 8px; }
+.vivero-historia-heading p:last-child { color: #647267; line-height: 1.55; margin: 0; }
+.vivero-carousel {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 12px;
+    align-items: center;
+    max-width: 930px;
+    margin: 0 auto;
+}
+.vivero-carousel-stage {
+    position: relative;
+    height: clamp(220px, 30vw, 340px);
+    overflow: hidden;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at center, #718169 0%, #a0b49a 72%, #c2cfbf 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1000px;
+}
+.vivero-carousel-card {
+    position: absolute;
+    top: 50%;
+    display: block;
+    width: 31%;
+    height: 76%;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #dce8d8;
+    box-shadow: 0 9px 24px rgba(28, 54, 34, .16);
+    cursor: pointer;
+    transition: transform 420ms ease, opacity 420ms ease, filter 420ms ease;
+}
+.vivero-carousel-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vivero-carousel-card.is-left {
+    left: 19%;
+    z-index: 1;
+    transform: translate(-50%, -50%) scale(.78) rotateY(10deg);
+    opacity: .78;
+    filter: saturate(.88);
+}
+.vivero-carousel-card.is-right {
+    left: 81%;
+    z-index: 1;
+    transform: translate(-50%, -50%) scale(.78) rotateY(-10deg);
+    opacity: .78;
+    filter: saturate(.88);
+}
+.vivero-carousel-card.is-center {
+    left: 50%;
+    z-index: 2;
+    width: 39%;
+    height: 94%;
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 16px 34px rgba(28, 54, 34, .24);
+}
+.vivero-carousel-card:focus-visible {
+    outline: 3px solid #5d875b;
+    outline-offset: -5px;
+}
+.vivero-carousel-placeholder { padding: 24px; color: #758475; text-align: center; }
+.vivero-carousel-arrow {
+    width: 42px; height: 42px; border: 1px solid #d5dfd3; border-radius: 50%;
+    background: #f7faf6; color: #34543a; font-size: 28px; line-height: 1;
+}
+.vivero-carousel-arrow:hover { background: #e9f1e7; }
+.vivero-carousel-counter {
+    position: absolute; right: 12px; bottom: 10px; z-index: 3; margin: 0;
+    padding: 5px 10px; border-radius: 20px; background: #142319c9; color: white; font-size: 12px;
+}
+.vivero-carousel-dots { display: flex; justify-content: center; gap: 9px; margin-top: 12px; }
+.vivero-carousel-dots button {
+    width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #c7d3c5;
+}
+.vivero-carousel-dots button[aria-current="true"] { background: #5d875b; transform: scale(1.3); }
+.vivero-admin-gallery { display: grid; grid-template-columns: repeat(auto-fill,minmax(145px,1fr)); gap: 14px; margin: 18px 0; }
+.vivero-admin-photo { border: 1px solid #55705a; border-radius: 8px; padding: 9px; min-width: 0; }
+.vivero-admin-photo img { width: 100%; height: 110px; object-fit: cover; border-radius: 5px; display: block; }
+.vivero-admin-photo p { font-size: 12px; color: #c7d6c5; overflow-wrap: anywhere; }
+.vivero-admin-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.vivero-admin-photo-actions button { padding: 6px 8px; border: 1px solid #749276; border-radius: 5px; background: #213c28; color: white; }
+.vivero-admin-photo-actions button[data-vivero-subir],
+.vivero-admin-photo-actions button[data-vivero-bajar] { min-width: 34px; font-size: 18px; line-height: 1; }
+.vivero-admin-photo-actions button.btn-danger {
+    border: 1px solid #d66a6a;
+    background: #7d2929;
+    color: #fff;
+}
+.vivero-admin-photo-actions button.btn-danger:hover {
+    background: #a93636;
+    border-color: #ef9292;
+}
+.vivero-admin-photo-actions button.btn-danger:focus-visible {
+    outline: 2px solid #ffb3b3;
+    outline-offset: 2px;
+}
+@media(max-width:600px) {
+    .vivero-historia { padding-top: 30px; padding-bottom: 30px; }
+    .vivero-historia-heading { margin-bottom: 14px; }
+    .vivero-carousel { grid-template-columns: 30px minmax(0,1fr) 30px; gap: 5px; }
+    .vivero-carousel-arrow { width: 30px; height: 30px; font-size: 22px; }
+    .vivero-carousel-stage { height: 210px; }
+    .vivero-carousel-card { width: 34%; height: 70%; }
+    .vivero-carousel-card.is-left { left: 18%; transform: translate(-50%, -50%) scale(.76) rotateY(8deg); }
+    .vivero-carousel-card.is-right { left: 82%; transform: translate(-50%, -50%) scale(.76) rotateY(-8deg); }
+    .vivero-carousel-card.is-center { width: 45%; height: 92%; }
+}
+@media(prefers-reduced-motion: reduce) {
+    .vivero-carousel-card { transition: none; }
+}
+
+/* Controles visuales de identidad, aislados del resto del administrador. */
+#contacto-form .theme-picker{border:0;padding:0;margin:0 0 24px;min-width:0}#contacto-form .theme-picker legend{font-weight:700;margin-bottom:12px}#contacto-form [hidden]{display:none!important}#contacto-form .theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:12px}#contacto-form .theme-option{position:relative;text-align:left;display:grid;gap:7px;padding:10px;background:#f9faf6;color:#263b2c;border:2px solid #c8d3c4;border-radius:12px;cursor:pointer;font:inherit}#contacto-form .theme-option[aria-pressed=true]{border-color:#a47d39;box-shadow:0 0 0 2px #e8d5a4}#contacto-form .theme-option[aria-pressed=true]::after{content:'✓';position:absolute;right:14px;top:14px;border-radius:50%;background:#386449;color:white;width:22px;height:22px;text-align:center}#contacto-form .theme-swatches{display:flex;height:42px;overflow:hidden;border-radius:6px}#contacto-form .theme-swatches i{flex:1}#contacto-form .theme-option small{color:#536354;font-size:12px}#contacto-form .logo-editor{padding:16px;background:#f7f9f3;color:#263b2c;border:1px solid #c8d3c4;border-radius:12px;margin-bottom:24px}#contacto-form .logo-card{max-width:250px;border:1px solid #c8d3c4;background:#fff;border-radius:10px;padding:10px;margin:12px 0;display:grid;gap:10px}#contacto-form .logo-stage{height:150px;background:#e9eee7;border-radius:8px;display:grid;place-items:center}#contacto-form #logo-preview{width:100%;height:150px;object-fit:contain;background:transparent}#contacto-form .logo-actions{display:flex;gap:8px;flex-wrap:wrap}#contacto-form .logo-actions button{border:0;border-radius:7px;padding:9px 12px;color:white;font:inherit;font-weight:600;cursor:pointer}#logo-reemplazar{background:#32618a}#logo-eliminar{background:#b74343}#logo-eliminar:disabled{opacity:.45;cursor:default}#contacto-form .logo-check{display:flex;align-items:center;gap:9px;margin:12px 0}#contacto-form #logo-retirar{width:18px;height:18px;margin:0;accent-color:#386449;flex:none}#contacto-form .logo-editor .muted{color:#536354}@media(max-width:480px){#contacto-form .theme-options{grid-template-columns:1fr}}
+
+/* Administrador: bosque profundo y cristal discreto. No modifica las tarjetas de tema. */
+body.admin-mode:not(.admin-preview){background:radial-gradient(ellipse at 90% 0%,#344e43 0%,#142b22 38%,#0b1b15 85%);min-height:100vh;color:#edf5ee}
+body.admin-mode:not(.admin-preview) #admin-panel{background:linear-gradient(135deg,#142b23e8,#0d211be8);border:1px solid #466456;box-shadow:0 18px 55px #0004;color:#edf5ee}
+#admin-panel .admin-heading h2{color:#f2f6ef;font-family:Georgia,serif;font-weight:600}
+#admin-panel .admin-heading .eyebrow{color:#a9c7b6}
+#admin-panel .admin-nav{gap:10px;padding:12px 0;border-top:1px solid #ffffff16;border-bottom:1px solid #ffffff16}
+#admin-panel .admin-nav button{background:#ffffff09;border:1px solid #587365;color:#e5f0e8;border-radius:8px}
+#admin-panel .admin-nav button:hover,#admin-panel .admin-nav button.active{background:#245b46;border-color:#77aa92;color:#fff;box-shadow:0 3px 12px #0002}
+#admin-panel .editor{background:linear-gradient(125deg,#ffffff0d,#ffffff04);border:1px solid #476356;color:#e9f2eb;box-shadow:0 10px 30px #0002,inset 0 1px 0 #ffffff09;backdrop-filter:blur(12px)}
+#admin-panel .editor>h3,#admin-panel .editor .social-editor-title{color:#f0f5ee;border-color:#ffffff22}
+#admin-panel .editor label{color:#e1ece4}
+#admin-panel .editor .muted,#admin-panel .editor .social-editor-title small{color:#b6c9bd}
+#admin-panel .editor input:not([type=file]):not([type=checkbox]):not([type=radio]),#admin-panel .editor select,#admin-panel .editor textarea,#admin-panel .admin-tools input,#admin-panel .admin-tools select{background:#10271f;color:#edf5ee;border-color:#547164;color-scheme:dark;box-shadow:none}
+#admin-panel .editor input:not([type=file]):focus,#admin-panel .editor select:focus,#admin-panel .editor textarea:focus{border-color:#8bbba3;box-shadow:0 0 0 3px #8bbba325}
+#admin-panel input::placeholder,#admin-panel textarea::placeholder{color:#a9bdb0}
+#admin-panel .editor input[type=file]{background:#142d23;color:#c7dbce;border-color:#648473}
+#admin-panel .editor input[type=file]::file-selector-button,#admin-panel .editor button.btn,#admin-panel .admin-tools .btn,#admin-panel .btn-preview{background:linear-gradient(135deg,#287357,#20513f);border:1px solid #5c987d;color:#fff;box-shadow:0 3px 12px #0002}
+#admin-panel .editor .actions button:not(.btn){background:#243d32;color:#e3eee6;border-color:#587365}
+#admin-panel .editor .actions button:not(.btn):hover{background:#345447}
+#admin-panel .editor .phone-prefix{background:#243d32;color:#e3eee6;border-color:#587365}
+#admin-panel .table-scroll{background:#ffffff06;border:1px solid #476356;border-radius:12px}
+#admin-panel th{background:#203c30;color:#e6f1e9}
+#admin-panel td{border-color:#ffffff18;color:#e1ece4}
+#admin-panel #contacto-form .logo-editor{background:#ffffff06;color:#e9f2eb;border-color:#476356}
+#admin-panel #contacto-form .logo-card{background:#20372d;color:#e9f2eb;border-color:#476356}
+#admin-panel #contacto-form .logo-editor .muted{color:#b6c9bd}
+#admin-panel button:focus-visible{outline:2px solid #b3d7c1;outline-offset:3px}
+
+/* V4: iluminación botánica cálida; conserva geometría de tarjetas. */
+body.admin-mode:not(.admin-preview){background:radial-gradient(ellipse at 93% 4%,#427c50 0%,transparent 38%),radial-gradient(ellipse at 3% 80%,#315c36 0%,transparent 42%),linear-gradient(135deg,#102c20,#173e2c 55%,#10291e);background-attachment:fixed}
+body.admin-mode:not(.admin-preview) #admin-panel{background:radial-gradient(ellipse at 100% 0%,#6ca66b25,transparent 48%),linear-gradient(135deg,#173c2be8,#214b36d9);border-color:#729b75;box-shadow:0 18px 55px #071d164d}
+#admin-panel .admin-heading .eyebrow{color:#bce3b1}
+#admin-panel .admin-nav{background:#b5e5b00b;border-radius:10px}
+#admin-panel .admin-nav button{background:#8fcf9c12;border-color:#72977e}
+#admin-panel .admin-nav button.active{background:#337e58;border-color:#e0bd73;box-shadow:0 0 13px #e0bd7333}
+#admin-panel .editor{background:radial-gradient(ellipse at 95% 0%,#a1d49a1f,transparent 55%),linear-gradient(125deg,#38654c,#254936);border-color:#71947a;box-shadow:0 10px 30px #071d1633,inset 0 1px 0 #ffffff16}
+#admin-panel .editor .muted,#admin-panel .editor .social-editor-title small{color:#d0e2ce}
+#admin-panel .editor button.btn,#admin-panel .admin-tools .btn,#admin-panel .btn-preview,#admin-panel #logo-reemplazar{background:linear-gradient(135deg,#16875d,#176044);border-color:#71c397;color:#fff}
+#admin-panel #contacto-form .theme-option{background:linear-gradient(135deg,#426d55,#305440);color:#f4faf1;border-color:#7d9e83}
+#admin-panel #contacto-form .theme-option small{color:#d0e2ce}
+#admin-panel #contacto-form .theme-option[aria-pressed=true]{background:linear-gradient(135deg,#244d38,#173c2b);border-color:#e3bb6d;box-shadow:0 0 0 2px #e3bb6d30,0 0 16px #e3bb6d35}
+#admin-panel #contacto-form .logo-editor{background:#a1d49a0d;border-color:#71947a}
+#admin-panel #contacto-form .logo-card{background:#42654d;border-color:#71947a}
+#admin-panel #contacto-form .logo-editor .muted{color:#d0e2ce}
+#admin-panel .social-facebook .social-field-label{color:#9bc9ff}#admin-panel .social-instagram .social-field-label{color:#ffacd1}#admin-panel .social-tiktok .social-field-label{color:#8cf4e8}
+
+/* V5: luz ambiental exterior, centro bosque profundo. */
+body.admin-mode:not(.admin-preview){background:radial-gradient(ellipse at 17% 8%,#587468 0%,#354e43 17%,transparent 45%),radial-gradient(ellipse at 52% 105%,#8c8045 0%,#514e30 15%,transparent 43%),radial-gradient(ellipse at 98% 38%,#304b40,transparent 48%),linear-gradient(135deg,#172c24,#10241b 65%,#1b3026);background-attachment:fixed}
+body.admin-mode:not(.admin-preview) #admin-panel{background:linear-gradient(145deg,#0d2018f5,#142c23f5);border-color:#39594a;box-shadow:0 20px 60px #07150e88}
+#admin-panel .admin-nav{background:#1b392b80}
+#admin-panel .admin-nav button{background:#183629;border-color:#385b49}
+#admin-panel .admin-nav button.active{background:#20664a;border-color:#d4a654;box-shadow:0 0 12px #d4a65426}
+#admin-panel .editor{background:linear-gradient(135deg,#142c23,#10251c);border-color:#365447;box-shadow:0 10px 30px #07150e30,inset 0 1px 0 #ffffff09}
+#admin-panel #contacto-form .theme-option{background:linear-gradient(135deg,#254b38,#1b382b);border-color:#41644e;color:#f4faf1}
+#admin-panel #contacto-form .theme-option[aria-pressed=true]{background:linear-gradient(135deg,#173d2a,#122c20);border-color:#d4a654;box-shadow:0 0 0 1px #d4a65450,0 0 14px #d4a65430}
+#admin-panel #contacto-form .logo-editor{background:#1b382b80;border-color:#365447}
+#admin-panel #contacto-form .logo-card{background:#244334;border-color:#41644e}
