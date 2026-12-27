@@ -1512,3 +1512,7 @@ body.admin-mode:not(.admin-preview) #admin-panel{background:linear-gradient(145d
 #admin-panel #contacto-form .theme-option[aria-pressed=true]{background:linear-gradient(135deg,#173d2a,#122c20);border-color:#d4a654;box-shadow:0 0 0 1px #d4a65450,0 0 14px #d4a65430}
 #admin-panel #contacto-form .logo-editor{background:#1b382b80;border-color:#365447}
 #admin-panel #contacto-form .logo-card{background:#244334;border-color:#41644e}
+
+.portada-admin-gallery{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.portada-admin-gallery label{display:grid;gap:4px;font-size:12px;margin-bottom:8px}
+.portada-admin-gallery input{width:100%;min-width:0;box-sizing:border-box}

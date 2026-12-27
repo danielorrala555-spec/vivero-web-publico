@@ -1,6 +1,0 @@
-VIVERO WEB PÚBLICO 1.0 — basado en 1.4.3
-Publicar en un proyecto Vercel distinto del principal. No ejecutar SQL ni cambiar RLS.
-La cuenta de pruebas existente debe conservar sus permisos de solo lectura. No se incluye contraseña.
-El lector remoto usa sesión anónima independiente. Los cambios por fila y las imágenes comprimidas (data URL) se guardan en IndexedDB; los campos no modificados se leen del original en cada consulta. El restablecimiento borra solo la base local de esta demo. Se requiere conexión para consultar los datos originales e iniciar sesión. El almacenamiento depende del navegador y su cuota; borrar datos del sitio elimina los cambios.
-La recuperación de contraseña está deshabilitada en esta interfaz, pero una cuenta compartida de Supabase sigue pudiendo usar las API de autenticación directamente. No compartir credenciales públicamente sin aceptar ese riesgo; para una demo abierta se recomienda acceso local sin credenciales compartidas en una revisión posterior.
-Pruebas pendientes en Vercel: iniciar sesión, editar cada módulo, cargar fotos, recargar, abrir otro navegador y verificar que los cambios no aparecen allí ni en el principal; restablecer. No se han realizado escrituras remotas.
