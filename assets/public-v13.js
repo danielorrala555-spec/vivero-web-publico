@@ -2,9 +2,30 @@
  const header=document.querySelector('body > .header');
  const update=()=>{if(header.offsetHeight)document.documentElement.style.setProperty('--public-header-height',`${header.offsetHeight+12}px`);};
  update(); if('ResizeObserver' in window)new ResizeObserver(update).observe(header);else window.addEventListener('resize',update);
- const img=document.getElementById('imagen-portada-publica');
- img.addEventListener('error',()=>{img.hidden=true;document.getElementById('inicio').classList.remove('has-cover-image');});
- img.addEventListener('load',()=>{if(img.getAttribute('src')){img.hidden=false;document.getElementById('inicio').classList.add('has-cover-image');}});
+ const toggle=document.getElementById('mobile-menu-toggle');
+ const mobile=matchMedia('(max-width:760px)');
+ let lastY=window.scrollY, downward=0, ignoreUntil=0;
+ function compact(yes) {
+   if (header.classList.contains('is-mobile-compact')===yes) return;
+   header.classList.toggle('is-mobile-compact',yes);
+   toggle.setAttribute('aria-expanded',String(!yes));
+   toggle.setAttribute('aria-label',yes?'Abrir menú':'Comprimir menú');
+   downward=0; ignoreUntil=performance.now()+300;
+   update();
+   requestAnimationFrame(()=>{lastY=window.scrollY;});
+ }
+ toggle.addEventListener('click',()=>compact(!header.classList.contains('is-mobile-compact')));
+ mobile.addEventListener?.('change',()=>{compact(false);lastY=window.scrollY;});
+ window.addEventListener('scroll',()=>{
+   const y=Math.max(0,window.scrollY), delta=y-lastY;lastY=y;
+   if(!mobile.matches || document.body.classList.contains('admin-mode')&&!document.body.classList.contains('admin-preview'))return;
+   if(performance.now()<ignoreUntil)return;
+   if(y<24){compact(false);downward=0;return;}
+   downward=delta>0?downward+delta:0;
+   if(y>110&&downward>18)compact(true);
+ },{passive:true});
+ // Si falla la conexión antes de inicializar la app, la bienvenida queda estática.
+ setTimeout(()=>document.getElementById('inicio').classList.remove('is-cover-loading'),22000);
  const links=[...header.querySelectorAll('nav a[href^="#"]')];
  const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
  let ticking=false;function active(){ticking=false;let current=null;for(const s of sections.slice().sort((a,b)=>a.offsetTop-b.offsetTop)){if(s.getBoundingClientRect().top<=header.offsetHeight+80)current=s.id;}for(const a of links){const yes=a.hash==='#'+current;a.classList.toggle('is-current',yes);if(yes)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}}

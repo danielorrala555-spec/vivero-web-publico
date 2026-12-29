@@ -724,6 +724,10 @@ function fotosPortada(portada) {
         .map(f => ({ url: f.url, titulo: f.titulo || '', descripcion: f.descripcion || '' }));
 }
 
+// Se conserva la bienvenida hasta que la primera imagen real esté decodificada.
+let portadaCarga = 0;
+let portadaClave = '';
+let portadaTemporizador = 0;
 function aplicarPortada(portada) {
     if (!portada) return;
     portadaActual = {
@@ -732,24 +736,72 @@ function aplicarPortada(portada) {
         imagen_url: portada.imagen_url || '',
         imagenes: fotosPortada(portada)
     };
-    if (portadaActual.titulo) $('titulo-portada-publico').textContent = portadaActual.titulo;
-    if (portadaActual.subtitulo) $('subtitulo-portada-publico').textContent = portadaActual.subtitulo;
-    const img = $('imagen-portada-publica');
-    const conScroll = window.portadaScrub(portadaActual.imagenes);
-    const unica = conScroll ? '' : portadaActual.imagenes[0]?.url;
-    if (unica) {
-        img.src = unica;
-        img.hidden = false;
-        $('inicio').classList.add('has-cover-image');
-    } else {
-        img.removeAttribute('src');
-        img.hidden = true;
-        $('inicio').classList.remove('has-cover-image');
+    const titulo = $('titulo-portada-publico');
+    if (portadaActual.titulo && titulo.textContent !== portadaActual.titulo) {
+        titulo.textContent = portadaActual.titulo;
+        titulo.classList.remove('hero-title-enter');
+        void titulo.offsetWidth;
+        titulo.classList.add('hero-title-enter');
     }
+    if (portadaActual.subtitulo) $('subtitulo-portada-publico').textContent = portadaActual.subtitulo;
+
+    const fotos = portadaActual.imagenes;
+    const clave = JSON.stringify(fotos);
+    if (clave === portadaClave) return;
+    portadaClave = clave;
+    const turno = ++portadaCarga;
+    clearTimeout(portadaTemporizador);
+    const hero = $('inicio');
+    const bienvenida = $('hero-welcome');
+    const img = $('imagen-portada-publica');
+    const primera = fotos[0]?.url;
+    const estado = (cargando, lista) => {
+        hero.classList.toggle('is-cover-loading', cargando);
+        hero.classList.toggle('is-cover-ready', lista);
+        bienvenida.setAttribute('aria-hidden', String(lista));
+    };
+    img.onload = img.onerror = null;
+    window.portadaScrub([]);
+    hero.classList.remove('has-cover-image');
+    img.hidden = true;
+    img.removeAttribute('src');
+    estado(Boolean(primera), false);
+    if (!primera) return;
+    img.alt = fotos[0].titulo || 'Planta de portada';
+
+    let terminado = false;
+    const fallar = () => {
+        if (turno !== portadaCarga || terminado) return;
+        terminado = true;
+        clearTimeout(portadaTemporizador);
+        img.onload = img.onerror = null;
+        img.hidden = true;
+        img.removeAttribute('src');
+        portadaClave = ''; // Permitir reintentar al volver a cargar la configuración.
+        estado(false, false);
+    };
+    const mostrar = async () => {
+        try { if (img.decode) await img.decode(); } catch { fallar(); return; }
+        if (turno !== portadaCarga || terminado) return;
+        if (!img.naturalWidth) { fallar(); return; }
+        terminado = true;
+        clearTimeout(portadaTemporizador);
+        img.onload = img.onerror = null;
+        if (!window.portadaScrub(fotos)) {
+            img.hidden = false;
+            hero.classList.add('has-cover-image');
+        }
+        estado(false, true);
+    };
+    img.onload = mostrar;
+    img.onerror = fallar;
+    portadaTemporizador = setTimeout(fallar, 15000);
+    img.src = primera;
+    if (img.complete && img.naturalWidth) mostrar();
 }
 
 async function cargarPortadaPublica() {
-    if (MODO_DEMO) return;
+    if (MODO_DEMO) { $('inicio').classList.remove('is-cover-loading'); return; }
     try {
         const { data, error } = await supabaseClient
             .from('configuracion_web')
@@ -758,7 +810,9 @@ async function cargarPortadaPublica() {
             .maybeSingle();
         if (error) throw error;
         if (data) aplicarPortada(data);
+        else $('inicio').classList.remove('is-cover-loading');
     } catch (e) {
+        $('inicio').classList.remove('is-cover-loading');
         console.error('No se pudo cargar la portada:', e);
     }
 }
@@ -1040,60 +1094,84 @@ $('nosotros-form').addEventListener('submit', async (e) => {
 // Nueva sección independiente: "Conoce nuestro vivero"
 const VIVERO_BUCKET = 'vivero-presentacion';
 const VIVERO_MAX_FOTOS = 5;
-let presentacionVivero = { titulo: 'Conoce nuestro vivero', descripcion: 'Un espacio lleno de vida, naturaleza y plantas para cada rincón.', fotos: [] };
+const VIVERO_MAX_TITULO_FOTO = 60;
+const VIVERO_TITULOS_INICIALES = ['Arreglos florales', 'Atención de primera mano', 'Variedad de plantas', 'Producción y cuidado', 'Conoce nuestro vivero'];
+function tituloFotoVivero(valor, indice) {
+    return String(valor ?? '').trim().slice(0, VIVERO_MAX_TITULO_FOTO) ||
+        VIVERO_TITULOS_INICIALES[indice % VIVERO_TITULOS_INICIALES.length];
+}
+// Los títulos se asocian a su URL, no a la posición: si el original cambia
+// el orden de sus fotos, los títulos guardados localmente siguen a la foto.
+function prepararFotosVivero(fotos, titulos) {
+    const lista = Array.isArray(fotos) ? fotos.filter(url => typeof url === 'string' && url).slice(0, VIVERO_MAX_FOTOS) : [];
+    const disponibles = Array.isArray(titulos) ? titulos.slice() : [];
+    return lista.map((url, i) => {
+        const indice = disponibles.findIndex(item => item && item.url === url);
+        const guardado = indice < 0 ? null : disponibles.splice(indice, 1)[0];
+        return { url, titulo: tituloFotoVivero(guardado?.titulo, i) };
+    });
+}
+let presentacionVivero = { titulo: 'Conoce nuestro vivero', descripcion: 'Un espacio lleno de vida, naturaleza y plantas para cada rincón.', fotos: [], titulos_fotos: [] };
 let borradorFotosVivero = [];
 
+let viveroFotosClave = '';
 function renderCarruselVivero() {
-    const fotos = presentacionVivero.fotos;
+    const fotos = prepararFotosVivero(presentacionVivero.fotos, presentacionVivero.titulos_fotos);
     const total = fotos.length;
-    const centro = total ? viveroIndiceFoto : -1;
-    const izquierda = total >= 3 ? (centro - 1 + total) % total : -1;
-    const derecha = total >= 2 ? (centro + 1) % total : -1;
+    const grupo = $('vivero-tarjetas');
+    const clave = JSON.stringify(fotos);
+    if (clave !== viveroFotosClave) {
+        viveroFotosClave = clave;
+        grupo.replaceChildren(...fotos.map(({ url, titulo }, i) => {
+            const tarjeta = document.createElement('button');
+            tarjeta.type = 'button';
+            tarjeta.className = 'vivero-carousel-card';
+            tarjeta.dataset.viveroIr = i;
+            const imagen = document.createElement('img');
+            imagen.alt = titulo;
+            imagen.loading = 'lazy';
+            imagen.decoding = 'async';
+            imagen.src = url;
+            const pie = document.createElement('span');
+            pie.className = 'vivero-card-caption';
+            const texto = document.createElement('span');
+            texto.textContent = titulo;
+            texto.className = 'vivero-card-title';
+            const ampliar = document.createElement('span');
+            ampliar.className = 'vivero-card-expand';
+            ampliar.setAttribute('aria-hidden', 'true');
+            ampliar.textContent = '↗';
+            pie.append(texto, ampliar);
+            tarjeta.append(imagen, pie);
+            return tarjeta;
+        }));
+        $('vivero-puntos').innerHTML = fotos.map(({ titulo }, i) =>
+            `<button type="button" data-vivero-ir="${i}" aria-label="Ver ${escapar(titulo)}"></button>`
+        ).join('');
+    }
 
-    const tarjetaIzquierda = $('vivero-foto-izquierda');
-    const tarjetaCentro = $('vivero-foto-centro');
-    const tarjetaDerecha = $('vivero-foto-derecha');
-
-    tarjetaIzquierda.hidden = izquierda < 0;
-    tarjetaCentro.hidden = centro < 0;
-    tarjetaDerecha.hidden = derecha < 0;
+    // Una tarjeta por foto; las posiciones cambian, sin duplicar ni recargar imágenes.
+    const posiciones = ['is-center', 'is-right', 'is-far-right', 'is-far-left', 'is-left'];
+    const posicionesPorTotal = {
+        1: ['is-center'],
+        2: ['is-center', 'is-right'],
+        3: ['is-center', 'is-right', 'is-left'],
+        4: ['is-center', 'is-right', 'is-far-right', 'is-left'],
+        5: posiciones
+    };
+    const orden = posicionesPorTotal[total] || [];
+    [...grupo.children].forEach((tarjeta, i) => {
+        const desplazamiento = (i - viveroIndiceFoto + total) % total;
+        const posicion = orden[desplazamiento];
+        tarjeta.className = 'vivero-carousel-card ' + posicion;
+        tarjeta.setAttribute('aria-label', desplazamiento === 0 ? `Ampliar ${fotos[i].titulo}` : `Ver ${fotos[i].titulo}`);
+        tarjeta.setAttribute('aria-current', String(desplazamiento === 0));
+    });
     $('vivero-foto-vacia').hidden = total > 0;
-
-    if (izquierda >= 0) {
-        tarjetaIzquierda.querySelector('img').src = fotos[izquierda];
-        tarjetaIzquierda.querySelector('img').alt = `Fotografía ${izquierda + 1} de nuestro vivero`;
-        tarjetaIzquierda.dataset.viveroIr = izquierda;
-    } else {
-        tarjetaIzquierda.querySelector('img').removeAttribute('src');
-        delete tarjetaIzquierda.dataset.viveroIr;
-    }
-
-    if (centro >= 0) {
-        const imagenCentral = tarjetaCentro.querySelector('img');
-        imagenCentral.src = fotos[centro];
-        imagenCentral.alt = `Fotografía ${centro + 1} de ${total} de nuestro vivero`;
-        tarjetaCentro.dataset.viveroIr = centro;
-    } else {
-        tarjetaCentro.querySelector('img').removeAttribute('src');
-        delete tarjetaCentro.dataset.viveroIr;
-    }
-
-    if (derecha >= 0) {
-        tarjetaDerecha.querySelector('img').src = fotos[derecha];
-        tarjetaDerecha.querySelector('img').alt = `Fotografía ${derecha + 1} de nuestro vivero`;
-        tarjetaDerecha.dataset.viveroIr = derecha;
-    } else {
-        tarjetaDerecha.querySelector('img').removeAttribute('src');
-        delete tarjetaDerecha.dataset.viveroIr;
-    }
-
-    $('vivero-foto-contador').textContent = total ? `${centro + 1} / ${total}` : '';
-    const varias = total > 1;
-    $('vivero-foto-anterior').hidden = !varias;
-    $('vivero-foto-siguiente').hidden = !varias;
-    $('vivero-puntos').innerHTML = fotos.map((_, i) =>
-        `<button type="button" data-vivero-ir="${i}" aria-label="Ver fotografía ${i + 1}" aria-current="${i === viveroIndiceFoto}"></button>`
-    ).join('');
+    $('vivero-foto-contador').textContent = total ? `${viveroIndiceFoto + 1} / ${total}` : '';
+    $('vivero-foto-anterior').hidden = total < 2;
+    $('vivero-foto-siguiente').hidden = total < 2;
+    [...$('vivero-puntos').children].forEach((punto, i) => punto.setAttribute('aria-current', String(i === viveroIndiceFoto)));
 }
 let viveroIndiceFoto = 0;
 
@@ -1102,7 +1180,8 @@ function aplicarPresentacionVivero(datos) {
     presentacionVivero = {
         titulo: datos.titulo || 'Conoce nuestro vivero',
         descripcion: datos.descripcion || '',
-        fotos: Array.isArray(datos.fotos) ? datos.fotos.filter(Boolean) : []
+        fotos: Array.isArray(datos.fotos) ? datos.fotos.filter(url => typeof url === 'string' && url).slice(0, VIVERO_MAX_FOTOS) : [],
+        titulos_fotos: Array.isArray(datos.titulos_fotos) ? datos.titulos_fotos : []
     };
     viveroIndiceFoto = Math.min(viveroIndiceFoto, Math.max(0, presentacionVivero.fotos.length - 1));
     $('titulo-vivero-publico').textContent = presentacionVivero.titulo;
@@ -1114,7 +1193,7 @@ async function cargarPresentacionViveroPublica() {
     if (MODO_DEMO) return;
     try {
         const { data, error } = await supabaseClient.from('presentacion_vivero')
-            .select('titulo, descripcion, fotos').eq('id', 1).maybeSingle();
+            .select('titulo, descripcion, fotos, titulos_fotos').eq('id', 1).maybeSingle();
         if (error) throw error;
         if (data) aplicarPresentacionVivero(data);
     } catch (error) {
@@ -1135,9 +1214,35 @@ $('vivero-foto-siguiente').addEventListener('click', () => {
 $('vivero-carousel-stage').addEventListener('click', e => {
     const tarjeta = e.target.closest('[data-vivero-ir]');
     if (!tarjeta) return;
-    viveroIndiceFoto = Number(tarjeta.dataset.viveroIr);
-    renderCarruselVivero();
+    const i = Number(tarjeta.dataset.viveroIr);
+    if (i === viveroIndiceFoto) {
+        visorGaleria = prepararFotosVivero(presentacionVivero.fotos, presentacionVivero.titulos_fotos);
+        visorIndice = i;
+        actualizarVisorFotos();
+        $('visor-fotos').showModal();
+    } else {
+        viveroIndiceFoto = i;
+        renderCarruselVivero();
+    }
 });
+let viveroGesto = null;
+const viveroEscena = $('vivero-carousel-stage');
+viveroEscena.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    viveroGesto = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+viveroEscena.addEventListener('touchend', e => {
+    if (!viveroGesto || presentacionVivero.fotos.length < 2) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - viveroGesto.x;
+    const dy = t.clientY - viveroGesto.y;
+    viveroGesto = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (e.cancelable) e.preventDefault();
+        $('vivero-foto-' + (dx < 0 ? 'siguiente' : 'anterior')).click();
+    }
+}, { passive: false });
+viveroEscena.addEventListener('touchcancel', () => { viveroGesto = null; }, { passive: true });
 $('vivero-puntos').addEventListener('click', e => {
     const boton = e.target.closest('[data-vivero-ir]');
     if (!boton) return;
@@ -1148,8 +1253,10 @@ $('vivero-puntos').addEventListener('click', e => {
 function renderEditorFotosVivero() {
     $('vivero-fotos-editor').innerHTML = borradorFotosVivero.map((foto, i) => `
       <article class="vivero-admin-photo">
-        <img src="${escapar(foto.preview || foto.url)}" alt="Fotografía ${i + 1} del vivero">
-        <p>Fotografía ${i + 1}${foto.file ? ' · Nueva' : ''}</p>
+        <img src="${escapar(foto.preview || foto.url)}" alt="${escapar(tituloFotoVivero(foto.titulo, i))}">
+        <label class="vivero-photo-title-label">Título de la imagen
+          <input type="text" data-vivero-titulo="${i}" maxlength="${VIVERO_MAX_TITULO_FOTO}" value="${escapar(foto.titulo ?? '')}" placeholder="Ej. Arreglos florales">
+        </label>
         <div class="vivero-admin-photo-actions">
           <button type="button" data-vivero-subir="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Mover fotografía a la izquierda">←</button>
           <button type="button" data-vivero-bajar="${i}" ${i === borradorFotosVivero.length - 1 ? 'disabled' : ''} aria-label="Mover fotografía a la derecha">→</button>
@@ -1166,12 +1273,12 @@ async function cargarPresentacionViveroAdmin() {
     try {
         if (MODO_DEMO) throw Error('Supabase no está configurado. La sección se puede revisar en la vista pública, pero para guardar cambios debes conectar Supabase.');
         const { data, error } = await supabaseClient.from('presentacion_vivero')
-            .select('titulo, descripcion, fotos').eq('id', 1).single();
+            .select('titulo, descripcion, fotos, titulos_fotos').eq('id', 1).single();
         if (error) throw error;
         aplicarPresentacionVivero(data);
         $('titulo-vivero').value = presentacionVivero.titulo;
         $('descripcion-vivero').value = presentacionVivero.descripcion;
-        borradorFotosVivero = presentacionVivero.fotos.map(url => ({ url }));
+        borradorFotosVivero = prepararFotosVivero(presentacionVivero.fotos, presentacionVivero.titulos_fotos);
         renderEditorFotosVivero();
         $('mensaje-vivero').textContent = '';
     } catch (error) {
@@ -1191,7 +1298,7 @@ $('fotos-vivero').addEventListener('change', () => {
             $('mensaje-vivero').textContent = `La fotografía "${file.name}" no es válida o supera 5 MB.`;
             return;
         }
-        borradorFotosVivero.push({ file, preview: URL.createObjectURL(file), name: file.name });
+        borradorFotosVivero.push({ file, preview: URL.createObjectURL(file), name: file.name, titulo: tituloFotoVivero(null, borradorFotosVivero.length) });
     });
     $('fotos-vivero').value = '';
     renderEditorFotosVivero();
@@ -1223,6 +1330,13 @@ $('vivero-fotos-editor').addEventListener('click', e => {
     renderEditorFotosVivero();
 });
 
+$('vivero-fotos-editor').addEventListener('input', e => {
+    const campo = e.target.closest('[data-vivero-titulo]');
+    if (!campo) return;
+    const foto = borradorFotosVivero[Number(campo.dataset.viveroTitulo)];
+    if (foto) foto.titulo = campo.value.slice(0, VIVERO_MAX_TITULO_FOTO);
+});
+
 $('vivero-fotos-editor').addEventListener('change', e => {
     const campo = e.target.closest('[data-vivero-reemplazar]');
     if (!campo) return;
@@ -1244,7 +1358,8 @@ $('vivero-fotos-editor').addEventListener('change', e => {
     borradorFotosVivero[i] = {
         file: archivo,
         preview: URL.createObjectURL(archivo),
-        name: archivo.name
+        name: archivo.name,
+        titulo: fotoAnterior.titulo
     };
     $('mensaje-vivero').textContent = `Fotografía ${i + 1} reemplazada en el borrador. Guarda la sección para aplicar el cambio.`;
     renderEditorFotosVivero();
@@ -1254,7 +1369,7 @@ $('cancelar-vivero').addEventListener('click', () => {
     borradorFotosVivero.forEach(f => { if (f.preview) URL.revokeObjectURL(f.preview); });
     $('titulo-vivero').value = presentacionVivero.titulo;
     $('descripcion-vivero').value = presentacionVivero.descripcion;
-    borradorFotosVivero = presentacionVivero.fotos.map(url => ({ url }));
+    borradorFotosVivero = prepararFotosVivero(presentacionVivero.fotos, presentacionVivero.titulos_fotos);
     $('fotos-vivero').value = '';
     renderEditorFotosVivero();
     $('mensaje-vivero').textContent = 'Cambios descartados.';
@@ -1291,26 +1406,38 @@ $('vivero-form').addEventListener('submit', async e => {
         const descripcion = $('descripcion-vivero').value.trim();
         if (!titulo || !descripcion) throw Error('Completa el título y la descripción.');
         if (borradorFotosVivero.length > VIVERO_MAX_FOTOS) throw Error('El máximo es de cinco fotografías.');
+        // Capturar el borrador antes de las subidas para guardar cada título con su foto.
+        const borrador = borradorFotosVivero.map((foto, i) => ({ ...foto, titulo: tituloFotoVivero(foto.titulo, i) }));
         const fotos = [];
-        for (const foto of borradorFotosVivero) {
+        const titulos_fotos = [];
+        for (const foto of borrador) {
+            let url = foto.url;
             if (foto.file) {
-                const url = await subirFotoPresentacionVivero(foto.file);
+                url = await subirFotoPresentacionVivero(foto.file);
                 subidas.push(url);
+            }
+            if (url) {
                 fotos.push(url);
-            } else if (foto.url) fotos.push(foto.url);
+                titulos_fotos.push({ url, titulo: foto.titulo });
+            }
         }
-        const { error } = await supabaseClient.from('presentacion_vivero')
-            .upsert({ id: 1, titulo, descripcion, fotos, actualizado_en: new Date().toISOString() }, { onConflict: 'id' });
-        if (error) throw error;
+        // Campo adicional exclusivamente local: el adaptador IndexedDB acepta
+        // titulos_fotos sin modificar el esquema ni escribir en Supabase.
+        const cambios = { id: 1, titulos_fotos, actualizado_en: new Date().toISOString() };
+        if (titulo !== presentacionVivero.titulo) cambios.titulo = titulo;
+        if (descripcion !== presentacionVivero.descripcion) cambios.descripcion = descripcion;
         const fotosAnteriores = presentacionVivero.fotos || [];
-        presentacionVivero = { titulo, descripcion, fotos };
-        aplicarPresentacionVivero(presentacionVivero);
+        if (JSON.stringify(fotos) !== JSON.stringify(fotosAnteriores)) cambios.fotos = fotos;
+        const { error } = await supabaseClient.from('presentacion_vivero')
+            .upsert(cambios, { onConflict: 'id' });
+        if (error) throw error;
+        aplicarPresentacionVivero({ titulo, descripcion, fotos, titulos_fotos });
         for (const url of fotosAnteriores.filter(url => !fotos.includes(url))) {
             try { await eliminarFotoPresentacionVivero(url); }
             catch (storageError) { console.warn('La sección se guardó, pero no se pudo borrar una fotografía antigua:', storageError); }
         }
         borradorFotosVivero.forEach(f => { if (f.preview) URL.revokeObjectURL(f.preview); });
-        borradorFotosVivero = fotos.map(url => ({ url }));
+        borradorFotosVivero = prepararFotosVivero(fotos, titulos_fotos);
         renderEditorFotosVivero();
         $('mensaje-vivero').textContent = 'Sección «Conoce nuestro vivero» actualizada correctamente.';
     } catch (error) {
@@ -1488,12 +1615,12 @@ $('ubicacion-form').addEventListener('submit',async e=>{
         ubicacionEditada=data; rellenarUbicacion(data); mostrarUbicacion(data); $('ub-status').textContent='Ubicación guardada correctamente.';
     } catch(e) { $('ub-status').textContent=e.message; } finally { boton.disabled=!sesionAdmin; }
 });
-cargarUbicacionPublica();
 llenarCategorias();
-cargarPublico();
-cargarContacto();
 cargarPortadaPublica();
-cargarNosotrosPublico();
+cargarContacto();
 cargarPresentacionViveroPublica();
+cargarPublico();
+cargarNosotrosPublico();
+cargarUbicacionPublica();
 
 $('restablecer-demo').addEventListener('click',async()=>{if(!confirm('¿Eliminar todos los cambios locales de esta demostración?'))return;try{await supabaseClient.reset();location.reload();}catch(e){alert('No se pudo restablecer: '+e.message);}});

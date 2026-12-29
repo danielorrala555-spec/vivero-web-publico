@@ -18,8 +18,15 @@
         <title>Vivero | Catálogo de plantas</title>
         <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
         <link rel="stylesheet" href="styles.css?v=6">
-        <link rel="stylesheet" href="assets/public-v13.css?v=1.4.3">
+        <link rel="preconnect" href="https://cdn.jsdelivr.net">
+        <link rel="preconnect" href="https://zzivyyolvhfbpsvwyput.supabase.co">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
+        <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap"></noscript>
+        <link rel="stylesheet" href="assets/public-v13.css?v=1.4.4">
         <link rel="stylesheet" href="assets/portada-scrub.css?v=2">
+        <link rel="stylesheet" href="assets/public-v14.css?v=2">
 
         <style>
             .password-recovery-button {
@@ -49,7 +56,8 @@
 <body>
     <header class="header">
         <a class="brand" href="#inicio"><img id="logo-publico" alt="" hidden><span class="brand-name">VIVERO <span>NATURAL</span></span></a>
-        <nav>
+        <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Comprimir menú" aria-controls="public-navigation" aria-expanded="true"><span></span><span></span><span></span></button>
+        <nav id="public-navigation" aria-label="Navegación principal">
             <a href="#catalogo">Plantas</a>
             <a href="#nosotros">Nosotros</a>
             <a href="#conoce-vivero">Nuestro vivero</a>
@@ -59,9 +67,16 @@
         </nav>
     </header>
     <main>
-        <section class="hero" id="inicio">
+        <section class="hero is-cover-loading" id="inicio">
             <div class="hero-pin">
-            <div class="hero-visual"><img class="hero-fallback" src="assets/planta-portada.svg" alt="" fetchpriority="high"><img id="imagen-portada-publica" class="hero-image" alt="Planta de portada" fetchpriority="high" hidden></div>
+            <div class="hero-visual"><img id="imagen-portada-publica" class="hero-image" alt="Planta de portada" fetchpriority="high" decoding="async" hidden></div>
+            <div class="hero-welcome" id="hero-welcome">
+                <div class="hero-welcome-inner">
+                    <img src="assets/favicon.svg" alt="" width="52" height="52">
+                    <p class="hero-welcome-title"><span>Bienvenido a</span><span>nuestro vivero</span></p>
+                    <span class="hero-welcome-progress" aria-hidden="true"><i></i><i></i><i></i></span>
+                </div>
+            </div>
             <div class="hero-content">
                 <p class="eyebrow">NATURALEZA PARA TU ESPACIO</p>
                 <h1 id="titulo-portada-publico">Encuentra la planta ideal para ti</h1>
@@ -80,21 +95,13 @@
                     <p id="descripcion-vivero-publica">Un espacio lleno de vida, naturaleza y plantas para cada rincón.</p>
                 </header>
                 <div class="vivero-carousel" aria-label="Fotografías de nuestro vivero">
-                    <button type="button" id="vivero-foto-anterior" class="vivero-carousel-arrow" aria-label="Fotografía anterior">‹</button>
+                    <button type="button" id="vivero-foto-anterior" hidden class="vivero-carousel-arrow" aria-label="Fotografía anterior">‹</button>
                     <div class="vivero-carousel-stage" id="vivero-carousel-stage">
-                        <button type="button" class="vivero-carousel-card is-side is-left" id="vivero-foto-izquierda" aria-label="Ver fotografía anterior" hidden>
-                            <img alt="">
-                        </button>
-                        <button type="button" class="vivero-carousel-card is-center" id="vivero-foto-centro" aria-label="Fotografía actual" hidden>
-                            <img id="vivero-foto-publica" alt="Fotografía de nuestro vivero">
-                        </button>
-                        <button type="button" class="vivero-carousel-card is-side is-right" id="vivero-foto-derecha" aria-label="Ver fotografía siguiente" hidden>
-                            <img alt="">
-                        </button>
+                        <div id="vivero-tarjetas" class="vivero-carousel-cards"></div>
                         <div id="vivero-foto-vacia" class="vivero-carousel-placeholder">Próximamente fotografías de nuestro vivero</div>
                         <p id="vivero-foto-contador" class="vivero-carousel-counter" aria-live="polite"></p>
                     </div>
-                    <button type="button" id="vivero-foto-siguiente" class="vivero-carousel-arrow" aria-label="Fotografía siguiente">›</button>
+                    <button type="button" id="vivero-foto-siguiente" hidden class="vivero-carousel-arrow" aria-label="Fotografía siguiente">›</button>
                 </div>
                 <div id="vivero-puntos" class="vivero-carousel-dots" aria-label="Seleccionar fotografía"></div>
             </div>
@@ -317,7 +324,7 @@
 <div id="panel-vivero" hidden>
   <form id="vivero-form" class="editor">
     <h3>Editar «Conoce nuestro vivero»</h3>
-    <p class="muted">Esta sección tendrá fondo blanco en la página pública. Puedes cambiar el título, la descripción y administrar hasta cinco fotografías.</p>
+    <p class="muted">Edita el título, la descripción y hasta cinco fotografías con sus propios títulos.</p>
     <label>Título
       <input id="titulo-vivero" type="text" maxlength="120" required>
     </label>
@@ -327,7 +334,7 @@
     <label>Agregar fotografías (máximo 5 en total)
       <input id="fotos-vivero" type="file" accept="image/jpeg,image/png,image/webp" multiple>
     </label>
-    <p class="muted">Formatos JPG, PNG o WebP. Máximo 5 MB por fotografía. Usa las flechas para cambiar el orden del carrusel.</p>
+    <p class="muted">Formatos JPG, PNG o WebP. Máximo 5 MB por fotografía. Escribe un título debajo de cada imagen y usa las flechas para cambiar el orden del carrusel.</p>
     <div id="vivero-fotos-editor" class="vivero-admin-gallery"></div>
     <div class="actions">
       <button class="btn" id="guardar-vivero" type="submit">Guardar sección</button>
@@ -395,11 +402,11 @@
 
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="demo-local.js"></script>
-<script src="supabaseClient.js"></script>
-<script src="assets/portada-scrub.js?v=2" defer></script>
-<script src="app.js?v=publico2" defer></script>
-<script src="assets/public-v13.js" defer></script>
+<script src="assets/public-v13.js?v=1.4" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="demo-local.js?v=1.1" defer></script>
+<script src="supabaseClient.js" defer></script>
+<script src="assets/portada-scrub.js?v=3" defer></script>
+<script src="app.js?v=publico4" defer></script>
 </body>
 </html>
