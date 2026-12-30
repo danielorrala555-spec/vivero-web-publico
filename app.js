@@ -724,31 +724,24 @@ function fotosPortada(portada) {
         .map(f => ({ url: f.url, titulo: f.titulo || '', descripcion: f.descripcion || '' }));
 }
 
-// Copia local de la portada: en la siguiente visita se dibuja al instante, sin esperar a la base de datos.
-const CACHE_PORTADA = 'vivero-portada-cache-v1';
-function leerCachePortada() {
-    try {
-        const c = JSON.parse(localStorage.getItem(CACHE_PORTADA) || 'null');
-        return c && typeof c === 'object' && Array.isArray(c.imagenes) ? c : null;
-    } catch { return null; }
-}
-function guardarCachePortada(p) {
-    try {
-        localStorage.setItem(CACHE_PORTADA, JSON.stringify({
-            titulo: p.titulo, subtitulo: p.subtitulo, imagen_url: p.imagen_url, imagenes: p.imagenes
-        }));
-    } catch { /* almacenamiento lleno o bloqueado: no es importante */ }
-}
+// Copia local de lo último visto: en la siguiente visita se pinta sin esperar a la base de datos.
+const leerCache = clave => { try { return JSON.parse(localStorage.getItem(clave)); } catch { return null; } };
+const guardarCache = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch {} };
+const CACHE_PORTADA = 'vivero-cache-portada', CACHE_VIVERO = 'vivero-cache-presentacion';
+let firmaPortada = '';
 
 function aplicarPortada(portada) {
     if (!portada) return;
+    const firma = JSON.stringify([portada.titulo, portada.subtitulo, portada.imagen_url, portada.imagenes]);
+    if (firma === firmaPortada) return;
+    firmaPortada = firma;
+    guardarCache(CACHE_PORTADA, { titulo: portada.titulo, subtitulo: portada.subtitulo, imagen_url: portada.imagen_url, imagenes: portada.imagenes });
     portadaActual = {
         titulo: portada.titulo || '',
         subtitulo: portada.subtitulo || '',
         imagen_url: portada.imagen_url || '',
         imagenes: fotosPortada(portada)
     };
-    guardarCachePortada(portadaActual);
     if (portadaActual.titulo) $('titulo-portada-publico').textContent = portadaActual.titulo;
     if (portadaActual.subtitulo) $('subtitulo-portada-publico').textContent = portadaActual.subtitulo;
     const img = $('imagen-portada-publica');
@@ -763,16 +756,12 @@ function aplicarPortada(portada) {
         img.hidden = true;
         $('inicio').classList.remove('has-cover-image');
     }
-    // La tarjeta "Bienvenido" se retira cuando la primera imagen ya está lista.
-    window.cargaPortada?.listo(portadaActual.imagenes.map(f => f.url));
+    window.bienvenidaLista?.(portadaActual.imagenes[0]?.url);
 }
 
 async function cargarPortadaPublica() {
-    if (MODO_DEMO) { window.cargaPortada?.listo([]); return; }
-    // 1) Si ya la conocemos de una visita anterior, se muestra de inmediato.
-    const guardada = leerCachePortada();
-    if (guardada) aplicarPortada(guardada);
-    // 2) Se consulta la versión vigente y se actualiza si cambió.
+    if (MODO_DEMO) return window.bienvenidaLista?.();
+    aplicarPortada(leerCache(CACHE_PORTADA));
     try {
         const { data, error } = await supabaseClient
             .from('configuracion_web')
@@ -780,11 +769,10 @@ async function cargarPortadaPublica() {
             .eq('id', 1)
             .maybeSingle();
         if (error) throw error;
-        if (data) aplicarPortada(data);
-        else if (!guardada) window.cargaPortada?.listo([]);
+        if (data) aplicarPortada(data); else window.bienvenidaLista?.();
     } catch (e) {
+        window.bienvenidaLista?.(portadaActual.imagenes[0]?.url);
         console.error('No se pudo cargar la portada:', e);
-        if (!guardada) window.cargaPortada?.listo([]);
     }
 }
 
@@ -1068,91 +1056,79 @@ const VIVERO_MAX_FOTOS = 5;
 let presentacionVivero = { titulo: 'Conoce nuestro vivero', descripcion: 'Un espacio lleno de vida, naturaleza y plantas para cada rincón.', fotos: [] };
 let borradorFotosVivero = [];
 
-// Cada foto puede ser un texto (URL) o un objeto { url, titulo } si algún día se agregan etiquetas.
-const urlFotoVivero = f => (typeof f === 'string' ? f : f?.url || '');
-const etiquetaFotoVivero = f => (typeof f === 'object' && f?.titulo ? String(f.titulo) : '');
-let viveroIndiceFoto = 0;
-
-function renderCarruselVivero() {
-    const escenario = $('vivero-carousel-stage');
-    const fotos = presentacionVivero.fotos;
-    const total = fotos.length;
-    $('vivero-foto-vacia').hidden = total > 0;
-
-    // Las tarjetas se crean una sola vez por lista de fotos; después solo cambian de posición (y se animan).
-    const firma = fotos.map(urlFotoVivero).join('|');
-    if (escenario.dataset.firma !== firma) {
-        escenario.dataset.firma = firma;
-        escenario.querySelectorAll('.vivero-carousel-card').forEach(n => n.remove());
-        const tarjetas = fotos.map((f, i) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'vivero-carousel-card';
-            b.dataset.viveroIr = i;
-            const img = document.createElement('img');
-            img.src = urlFotoVivero(f);
-            img.alt = `Fotografía ${i + 1} de ${total} de nuestro vivero`;
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            b.append(img);
-            const etiqueta = etiquetaFotoVivero(f);
-            if (etiqueta) {
-                const e = document.createElement('span');
-                e.className = 'vivero-carousel-etiqueta';
-                e.textContent = etiqueta;
-                b.append(e);
-            }
-            return b;
-        });
-        escenario.prepend(...tarjetas);
-    }
-
-    const centro = total ? Math.min(viveroIndiceFoto, total - 1) : -1;
-    const izquierdas = Math.floor((total - 1) / 2);
-    escenario.querySelectorAll('.vivero-carousel-card').forEach((tarjeta, i) => {
-        // Posición relativa a la foto central: -2, -1, 0, 1, 2 (circular).
-        let pos = ((i - centro + izquierdas) % total + total) % total - izquierdas;
-        if (Math.abs(pos) > 2) pos = pos < 0 ? -3 : 3;
-        tarjeta.dataset.pos = pos;
-        tarjeta.setAttribute('aria-label', pos === 0 ? `Fotografía ${i + 1} de ${total}, actual` : `Ver fotografía ${i + 1} de ${total}`);
-        if (pos === 0) tarjeta.setAttribute('aria-current', 'true'); else tarjeta.removeAttribute('aria-current');
-        tarjeta.tabIndex = Math.abs(pos) > 2 ? -1 : 0;
-    });
-
-    $('vivero-foto-contador').textContent = total ? `${centro + 1} / ${total}` : '';
-    const varias = total > 1;
-    $('vivero-foto-anterior').hidden = !varias;
-    $('vivero-foto-siguiente').hidden = !varias;
-
-    const puntos = $('vivero-puntos');
-    if (puntos.children.length !== total) {
-        puntos.innerHTML = fotos.map((_, i) =>
-            `<button type="button" data-vivero-ir="${i}" aria-label="Ver fotografía ${i + 1}"></button>`
-        ).join('');
-    }
-    [...puntos.children].forEach((b, i) => b.setAttribute('aria-current', String(i === centro)));
+// El texto de cada tarjeta viaja al final de la dirección de la foto (#t=...), sin cambiar la base de datos.
+const TEXTO_TARJETA = 'Nuestro vivero';
+function partesFoto(valor) {
+    const [url, texto = ''] = String(valor).split('#t=');
+    try { return { url, texto: decodeURIComponent(texto) }; } catch { return { url, texto: '' }; }
 }
+const unirFoto = (url, texto) => texto?.trim() ? `${url}#t=${encodeURIComponent(texto.trim())}` : url;
+
+function crearTarjetasVivero() {
+    $('vivero-tarjetas').replaceChildren(...presentacionVivero.fotos.map((valor, i) => {
+        const { url, texto } = partesFoto(valor);
+        const tarjeta = document.createElement('button');
+        tarjeta.type = 'button';
+        tarjeta.className = 'vivero-carousel-card';
+        tarjeta.dataset.viveroIr = i;
+        const img = document.createElement('img');
+        img.loading = 'lazy'; img.decoding = 'async';
+        img.alt = texto || `Fotografía ${i + 1} de nuestro vivero`;
+        img.src = url;
+        const etiqueta = document.createElement('span');
+        etiqueta.className = 'vivero-etiqueta';
+        const nombre = document.createElement('b');
+        nombre.textContent = '🌱 ' + (texto || TEXTO_TARJETA);
+        etiqueta.append(nombre);
+        tarjeta.append(img, etiqueta);
+        return tarjeta;
+    }));
+}
+
+// Mueve las tarjetas existentes a su nueva posición para que el giro se vea continuo.
+function renderCarruselVivero() {
+    const total = presentacionVivero.fotos.length;
+    [...$('vivero-tarjetas').children].forEach((tarjeta, i) => {
+        let pos = (i - viveroIndiceFoto + total) % total;
+        if (pos > total / 2) pos -= total;
+        tarjeta.dataset.pos = Math.abs(pos) <= 2 ? pos : 'fuera';
+        tarjeta.tabIndex = Math.abs(pos) === 1 ? 0 : -1;
+        tarjeta.setAttribute('aria-hidden', String(Math.abs(pos) > 2));
+    });
+    const varias = total > 1;
+    $('vivero-foto-vacia').hidden = total > 0;
+    $('vivero-foto-contador').textContent = total ? `${viveroIndiceFoto + 1} / ${total}` : '';
+    $('vivero-foto-anterior').hidden = $('vivero-foto-siguiente').hidden = $('vivero-reproducir').hidden = !varias;
+    $('vivero-puntos').innerHTML = presentacionVivero.fotos.map((_, i) =>
+        `<button type="button" data-vivero-ir="${i}" aria-label="Ver fotografía ${i + 1}" aria-current="${i === viveroIndiceFoto}"></button>`
+    ).join('');
+}
+let viveroIndiceFoto = 0;
 
 function aplicarPresentacionVivero(datos) {
     if (!datos) return;
     presentacionVivero = {
         titulo: datos.titulo || 'Conoce nuestro vivero',
         descripcion: datos.descripcion || '',
-        fotos: Array.isArray(datos.fotos) ? datos.fotos.filter(f => urlFotoVivero(f)) : []
+        fotos: Array.isArray(datos.fotos) ? datos.fotos.filter(Boolean) : []
     };
     viveroIndiceFoto = Math.min(viveroIndiceFoto, Math.max(0, presentacionVivero.fotos.length - 1));
     $('titulo-vivero-publico').textContent = presentacionVivero.titulo;
     $('descripcion-vivero-publica').textContent = presentacionVivero.descripcion;
+    guardarCache(CACHE_VIVERO, presentacionVivero);
+    crearTarjetasVivero();
     renderCarruselVivero();
 }
 
 async function cargarPresentacionViveroPublica() {
     if (MODO_DEMO) return;
+    const guardada = leerCache(CACHE_VIVERO);
+    aplicarPresentacionVivero(guardada);
     try {
         const { data, error } = await supabaseClient.from('presentacion_vivero')
             .select('titulo, descripcion, fotos').eq('id', 1).maybeSingle();
         if (error) throw error;
-        if (data) aplicarPresentacionVivero(data);
+        if (data && JSON.stringify(data) !== JSON.stringify(guardada)) aplicarPresentacionVivero(data);
     } catch (error) {
         console.error('No se pudo cargar Conoce nuestro vivero:', error);
     }
@@ -1174,31 +1150,6 @@ $('vivero-carousel-stage').addEventListener('click', e => {
     viveroIndiceFoto = Number(tarjeta.dataset.viveroIr);
     renderCarruselVivero();
 });
-// Deslizar con el dedo o el ratón, y flechas del teclado.
-(() => {
-    const escenario = $('vivero-carousel-stage');
-    let inicioX = null, movido = false;
-    const mover = paso => {
-        const n = presentacionVivero.fotos.length;
-        if (n < 2) return;
-        viveroIndiceFoto = (viveroIndiceFoto + paso + n) % n;
-        renderCarruselVivero();
-    };
-    escenario.addEventListener('pointerdown', e => { inicioX = e.clientX; movido = false; });
-    escenario.addEventListener('pointerup', e => {
-        if (inicioX === null) return;
-        const dx = e.clientX - inicioX;
-        inicioX = null;
-        if (Math.abs(dx) > 40) { movido = true; mover(dx < 0 ? 1 : -1); }
-    });
-    escenario.addEventListener('pointercancel', () => { inicioX = null; });
-    // Si fue un deslizamiento, no se interpreta además como un toque sobre una tarjeta.
-    escenario.addEventListener('click', e => { if (movido) { e.stopImmediatePropagation(); movido = false; } }, true);
-    $('vivero-carousel-stage').closest('.vivero-carousel').addEventListener('keydown', e => {
-        if (e.key === 'ArrowLeft') { e.preventDefault(); mover(-1); }
-        if (e.key === 'ArrowRight') { e.preventDefault(); mover(1); }
-    });
-})();
 $('vivero-puntos').addEventListener('click', e => {
     const boton = e.target.closest('[data-vivero-ir]');
     if (!boton) return;
@@ -1211,6 +1162,7 @@ function renderEditorFotosVivero() {
       <article class="vivero-admin-photo">
         <img src="${escapar(foto.preview || foto.url)}" alt="Fotografía ${i + 1} del vivero">
         <p>Fotografía ${i + 1}${foto.file ? ' · Nueva' : ''}</p>
+        <label>Texto de la tarjeta <input type="text" maxlength="30" data-vivero-texto="${i}" value="${escapar(foto.texto || '')}" placeholder="Ej. Producción propia"></label>
         <div class="vivero-admin-photo-actions">
           <button type="button" data-vivero-subir="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Mover fotografía a la izquierda">←</button>
           <button type="button" data-vivero-bajar="${i}" ${i === borradorFotosVivero.length - 1 ? 'disabled' : ''} aria-label="Mover fotografía a la derecha">→</button>
@@ -1232,7 +1184,7 @@ async function cargarPresentacionViveroAdmin() {
         aplicarPresentacionVivero(data);
         $('titulo-vivero').value = presentacionVivero.titulo;
         $('descripcion-vivero').value = presentacionVivero.descripcion;
-        borradorFotosVivero = presentacionVivero.fotos.map(url => ({ url }));
+        borradorFotosVivero = presentacionVivero.fotos.map(partesFoto);
         renderEditorFotosVivero();
         $('mensaje-vivero').textContent = '';
     } catch (error) {
@@ -1284,6 +1236,11 @@ $('vivero-fotos-editor').addEventListener('click', e => {
     renderEditorFotosVivero();
 });
 
+$('vivero-fotos-editor').addEventListener('input', e => {
+    const i = e.target.dataset.viveroTexto;
+    if (i !== undefined) borradorFotosVivero[Number(i)].texto = e.target.value;
+});
+
 $('vivero-fotos-editor').addEventListener('change', e => {
     const campo = e.target.closest('[data-vivero-reemplazar]');
     if (!campo) return;
@@ -1305,7 +1262,8 @@ $('vivero-fotos-editor').addEventListener('change', e => {
     borradorFotosVivero[i] = {
         file: archivo,
         preview: URL.createObjectURL(archivo),
-        name: archivo.name
+        name: archivo.name,
+        texto: fotoAnterior.texto
     };
     $('mensaje-vivero').textContent = `Fotografía ${i + 1} reemplazada en el borrador. Guarda la sección para aplicar el cambio.`;
     renderEditorFotosVivero();
@@ -1315,7 +1273,7 @@ $('cancelar-vivero').addEventListener('click', () => {
     borradorFotosVivero.forEach(f => { if (f.preview) URL.revokeObjectURL(f.preview); });
     $('titulo-vivero').value = presentacionVivero.titulo;
     $('descripcion-vivero').value = presentacionVivero.descripcion;
-    borradorFotosVivero = presentacionVivero.fotos.map(url => ({ url }));
+    borradorFotosVivero = presentacionVivero.fotos.map(partesFoto);
     $('fotos-vivero').value = '';
     renderEditorFotosVivero();
     $('mensaje-vivero').textContent = 'Cambios descartados.';
@@ -1357,8 +1315,8 @@ $('vivero-form').addEventListener('submit', async e => {
             if (foto.file) {
                 const url = await subirFotoPresentacionVivero(foto.file);
                 subidas.push(url);
-                fotos.push(url);
-            } else if (foto.url) fotos.push(foto.url);
+                fotos.push(unirFoto(url, foto.texto));
+            } else if (foto.url) fotos.push(unirFoto(foto.url, foto.texto));
         }
         const { error } = await supabaseClient.from('presentacion_vivero')
             .upsert({ id: 1, titulo, descripcion, fotos, actualizado_en: new Date().toISOString() }, { onConflict: 'id' });
@@ -1366,12 +1324,13 @@ $('vivero-form').addEventListener('submit', async e => {
         const fotosAnteriores = presentacionVivero.fotos || [];
         presentacionVivero = { titulo, descripcion, fotos };
         aplicarPresentacionVivero(presentacionVivero);
-        for (const url of fotosAnteriores.filter(url => !fotos.includes(url))) {
+        const vigentes = fotos.map(f => partesFoto(f).url);
+        for (const url of fotosAnteriores.map(f => partesFoto(f).url).filter(url => !vigentes.includes(url))) {
             try { await eliminarFotoPresentacionVivero(url); }
             catch (storageError) { console.warn('La sección se guardó, pero no se pudo borrar una fotografía antigua:', storageError); }
         }
         borradorFotosVivero.forEach(f => { if (f.preview) URL.revokeObjectURL(f.preview); });
-        borradorFotosVivero = fotos.map(url => ({ url }));
+        borradorFotosVivero = fotos.map(partesFoto);
         renderEditorFotosVivero();
         $('mensaje-vivero').textContent = 'Sección «Conoce nuestro vivero» actualizada correctamente.';
     } catch (error) {
