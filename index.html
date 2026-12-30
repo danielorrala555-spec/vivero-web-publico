@@ -17,16 +17,18 @@
         <meta name="description" content="Plantas de interior y exterior para tu hogar, jardín u oficina. Mira el catálogo y consulta precios por WhatsApp.">
         <title>Vivero | Catálogo de plantas</title>
         <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-        <link rel="stylesheet" href="styles.css?v=6">
-        <link rel="preconnect" href="https://cdn.jsdelivr.net">
-        <link rel="preconnect" href="https://zzivyyolvhfbpsvwyput.supabase.co">
+        <!-- Conexiones tempranas: la carga inicial no espera a descubrirlas más tarde. -->
+        <link rel="preconnect" href="https://zzivyyolvhfbpsvwyput.supabase.co" crossorigin>
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
-        <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap"></noscript>
-        <link rel="stylesheet" href="assets/public-v13.css?v=1.4.4">
+        <!-- Las fuentes ya no bloquean el primer dibujo de la página (antes se pedían con @import dentro del CSS). -->
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+        <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"></noscript>
+        <link rel="stylesheet" href="styles.css?v=6">
+        <link rel="stylesheet" href="assets/public-v13.css?v=1.4.3">
         <link rel="stylesheet" href="assets/portada-scrub.css?v=2">
-        <link rel="stylesheet" href="assets/public-v14.css?v=2">
+        <link rel="stylesheet" href="assets/mejoras-v14.css?v=2">
 
         <style>
             .password-recovery-button {
@@ -56,8 +58,8 @@
 <body>
     <header class="header">
         <a class="brand" href="#inicio"><img id="logo-publico" alt="" hidden><span class="brand-name">VIVERO <span>NATURAL</span></span></a>
-        <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Comprimir menú" aria-controls="public-navigation" aria-expanded="true"><span></span><span></span><span></span></button>
-        <nav id="public-navigation" aria-label="Navegación principal">
+        <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal"><span class="menu-toggle-barras" aria-hidden="true"><i></i><i></i><i></i></span></button>
+        <nav id="menu-principal">
             <a href="#catalogo">Plantas</a>
             <a href="#nosotros">Nosotros</a>
             <a href="#conoce-vivero">Nuestro vivero</a>
@@ -66,17 +68,20 @@
             <button id="abrir-admin" class="link-button">Administrar</button>
         </nav>
     </header>
+    <script>document.documentElement.style.setProperty('--cabecera-alto',document.querySelector('body > .header').offsetHeight+'px')</script>
     <main>
-        <section class="hero is-cover-loading" id="inicio">
+        <section class="hero is-cargando hero-texto-pendiente" id="inicio">
             <div class="hero-pin">
-            <div class="hero-visual"><img id="imagen-portada-publica" class="hero-image" alt="Planta de portada" fetchpriority="high" decoding="async" hidden></div>
-            <div class="hero-welcome" id="hero-welcome">
-                <div class="hero-welcome-inner">
-                    <img src="assets/favicon.svg" alt="" width="52" height="52">
-                    <p class="hero-welcome-title"><span>Bienvenido a</span><span>nuestro vivero</span></p>
-                    <span class="hero-welcome-progress" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div id="hero-bienvenida" class="hero-bienvenida" role="status" aria-live="polite" aria-label="Bienvenido a nuestro vivero">
+                <div class="bv-card">
+                    <svg class="bv-hoja" viewBox="0 0 64 64" aria-hidden="true"><path class="bv-hoja-trazo" d="M32 58V30M32 44c-9 0-16-6-17-17 11 0 17 6 17 17Zm0-9c0-10 6-17 17-18 0 11-7 18-17 18Z"/></svg>
+                    <p class="bv-eyebrow">VIVERO NATURAL</p>
+                    <p class="bv-titulo" aria-hidden="true"><span class="bv-palabra"><span class="bv-letra" style="--i:0">B</span><span class="bv-letra" style="--i:1">i</span><span class="bv-letra" style="--i:2">e</span><span class="bv-letra" style="--i:3">n</span><span class="bv-letra" style="--i:4">v</span><span class="bv-letra" style="--i:5">e</span><span class="bv-letra" style="--i:6">n</span><span class="bv-letra" style="--i:7">i</span><span class="bv-letra" style="--i:8">d</span><span class="bv-letra" style="--i:9">o</span></span> <span class="bv-palabra"><span class="bv-letra" style="--i:11">a</span></span> <span class="bv-palabra"><span class="bv-letra" style="--i:13">n</span><span class="bv-letra" style="--i:14">u</span><span class="bv-letra" style="--i:15">e</span><span class="bv-letra" style="--i:16">s</span><span class="bv-letra" style="--i:17">t</span><span class="bv-letra" style="--i:18">r</span><span class="bv-letra" style="--i:19">o</span></span> <span class="bv-palabra"><span class="bv-letra" style="--i:21">v</span><span class="bv-letra" style="--i:22">i</span><span class="bv-letra" style="--i:23">v</span><span class="bv-letra" style="--i:24">e</span><span class="bv-letra" style="--i:25">r</span><span class="bv-letra" style="--i:26">o</span></span></p>
+                    <div class="bv-barra" aria-hidden="true"><i></i></div>
+                    <p class="bv-nota" aria-hidden="true">Preparando tus plantas<span class="bv-puntos"><b>.</b><b>.</b><b>.</b></span></p>
                 </div>
             </div>
+            <div class="hero-visual"><img class="hero-fallback" src="assets/planta-portada.svg" alt="" fetchpriority="high"><img id="imagen-portada-publica" class="hero-image" alt="Planta de portada" fetchpriority="high" hidden></div>
             <div class="hero-content">
                 <p class="eyebrow">NATURALEZA PARA TU ESPACIO</p>
                 <h1 id="titulo-portada-publico">Encuentra la planta ideal para ti</h1>
@@ -95,13 +100,13 @@
                     <p id="descripcion-vivero-publica">Un espacio lleno de vida, naturaleza y plantas para cada rincón.</p>
                 </header>
                 <div class="vivero-carousel" aria-label="Fotografías de nuestro vivero">
-                    <button type="button" id="vivero-foto-anterior" hidden class="vivero-carousel-arrow" aria-label="Fotografía anterior">‹</button>
+                    <button type="button" id="vivero-foto-anterior" class="vivero-carousel-arrow" aria-label="Fotografía anterior">‹</button>
                     <div class="vivero-carousel-stage" id="vivero-carousel-stage">
-                        <div id="vivero-tarjetas" class="vivero-carousel-cards"></div>
+                        <span class="vivero-deco vivero-deco-1" aria-hidden="true"></span><span class="vivero-deco vivero-deco-2" aria-hidden="true"></span><span class="vivero-deco vivero-deco-3" aria-hidden="true"></span><span class="vivero-deco vivero-deco-4" aria-hidden="true"></span>
                         <div id="vivero-foto-vacia" class="vivero-carousel-placeholder">Próximamente fotografías de nuestro vivero</div>
                         <p id="vivero-foto-contador" class="vivero-carousel-counter" aria-live="polite"></p>
                     </div>
-                    <button type="button" id="vivero-foto-siguiente" hidden class="vivero-carousel-arrow" aria-label="Fotografía siguiente">›</button>
+                    <button type="button" id="vivero-foto-siguiente" class="vivero-carousel-arrow" aria-label="Fotografía siguiente">›</button>
                 </div>
                 <div id="vivero-puntos" class="vivero-carousel-dots" aria-label="Seleccionar fotografía"></div>
             </div>
@@ -324,7 +329,7 @@
 <div id="panel-vivero" hidden>
   <form id="vivero-form" class="editor">
     <h3>Editar «Conoce nuestro vivero»</h3>
-    <p class="muted">Edita el título, la descripción y hasta cinco fotografías con sus propios títulos.</p>
+    <p class="muted">Esta sección tendrá fondo blanco en la página pública. Puedes cambiar el título, la descripción y administrar hasta cinco fotografías.</p>
     <label>Título
       <input id="titulo-vivero" type="text" maxlength="120" required>
     </label>
@@ -334,7 +339,7 @@
     <label>Agregar fotografías (máximo 5 en total)
       <input id="fotos-vivero" type="file" accept="image/jpeg,image/png,image/webp" multiple>
     </label>
-    <p class="muted">Formatos JPG, PNG o WebP. Máximo 5 MB por fotografía. Escribe un título debajo de cada imagen y usa las flechas para cambiar el orden del carrusel.</p>
+    <p class="muted">Formatos JPG, PNG o WebP. Máximo 5 MB por fotografía. Usa las flechas para cambiar el orden del carrusel.</p>
     <div id="vivero-fotos-editor" class="vivero-admin-gallery"></div>
     <div class="actions">
       <button class="btn" id="guardar-vivero" type="submit">Guardar sección</button>
@@ -402,11 +407,12 @@
 
 </section>
 
-<script src="assets/public-v13.js?v=1.4" defer></script>
+<script src="assets/mejoras-v14.js?v=2" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="demo-local.js?v=1.1" defer></script>
+<script src="demo-local.js" defer></script>
 <script src="supabaseClient.js" defer></script>
-<script src="assets/portada-scrub.js?v=3" defer></script>
-<script src="app.js?v=publico4" defer></script>
+<script src="assets/portada-scrub.js?v=2" defer></script>
+<script src="app.js?v=publico3" defer></script>
+<script src="assets/public-v13.js" defer></script>
 </body>
 </html>

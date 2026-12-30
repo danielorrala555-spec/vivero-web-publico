@@ -28,10 +28,10 @@
     const figura = document.createElement('figure');
     figura.className = 'hero-diapositiva';
     const img = document.createElement('img');
-    img.fetchPriority = i === 0 ? 'high' : 'low';
     img.src = foto.url;
     img.alt = foto.titulo || `Fotografía ${i + 1} del vivero`;
     img.decoding = 'async';
+    if (i === 0) img.fetchPriority = 'high';
     figura.append(img);
     if (foto.titulo || foto.descripcion) {
       const pie = document.createElement('figcaption');
